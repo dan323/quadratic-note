@@ -1,3 +1,7 @@
 .lake/
 *.aux
 *.log
+.DS_Store
+__pycache__/
+*.out
+*.toc
