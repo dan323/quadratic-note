@@ -34,7 +34,8 @@ No claim of novelty is made. See "Relation to earlier work" in the [note](note.p
 
 ## What is formalised
 
-The Lean code proves parts (a) to (d) and that the index in (b) is `2m - 1`, without `sorry`.
+The Lean code proves parts (a) to (d), that the index in (b) is `2m - 1`, and the statements about
+the middle form above, without `sorry`.
 
 | File | Contents | Main declarations |
 | --- | --- | --- |
@@ -46,15 +47,17 @@ The Lean code proves parts (a) to (d) and that the index in (b) is `2m - 1`, wit
 | [`TraceForm.lean`](QuadraticNote/TraceForm.lean), [`Existence.lean`](QuadraticNote/Existence.lean) | Existence of the form | `exists_degForm` |
 | [`AssociatedGraded.lean`](QuadraticNote/AssociatedGraded.lean) | Part (c) | `associated_graded` |
 | [`Isometry.lean`](QuadraticNote/Isometry.lean) | Part (d) | `isometric_iff`, `middle_isometric` |
+| [`Witt.lean`](QuadraticNote/Witt.lean) | Middle form plus hyperbolic planes; reduction to the graded case | `witt_decomposition`, `leading_equivalent` |
+| [`Determinant.lean`](QuadraticNote/Determinant.lean) | The determinant invariant | `det_rho`, `det_gram_invariant` |
+| [`CyclicForm.lean`](QuadraticNote/CyclicForm.lean) | Forms from cyclic functionals on words | `isDegForm_cycForm` |
+| [`SmallCases.lean`](QuadraticNote/SmallCases.lean) | Dimensions 5, 8 and 9 | `classification_two_two`, `classification_two_three`, `classification_three_two` |
+| [`Orthogonal.lean`](QuadraticNote/Orthogonal.lean), [`Thirteen.lean`](QuadraticNote/Thirteen.lean) | Dimension 13 | `classification_two_four`, `jordan_types_occur` |
 
 All declarations are in the namespace `MaximalQuadratic`.
 
-Of the statements about the middle form, only the invariance of its isometry class is formalised
-(`middle_isometric`, for the graded algebras of part (b)).
-
-**Not formalised:** the other statements about the middle form, the Witt formula for `w_i`, the count of invariant forms of degree `2m`, and
-therefore the parameter counts in the note. Parts (c) and (d) are stated in a slightly different
-form from the text; the "Formalisation" section of the note explains how.
+**Not formalised:** the Witt formula for `w_i`, the count of invariant forms of degree `2m`, and
+therefore the parameter counts in the note. Some statements are in a slightly different form from
+the text; the "Formalisation" section of the note explains how.
 
 ## Building
 

@@ -1,3 +1,5 @@
 import QuadraticNote.Existence
 import QuadraticNote.AssociatedGraded
 import QuadraticNote.Isometry
+import QuadraticNote.Witt
+import QuadraticNote.Thirteen
