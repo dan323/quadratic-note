@@ -271,6 +271,24 @@ theorem isometric_iff [CharZero K] (hd : 2 ≤ d) (hm : 1 ≤ m)
       change form h2 (f (mk h1 u)) (f (mk h1 v)) = form h1 (mk h1 u) (mk h1 v)
       rw [fmk, fmk, form_mk, form_mk, hg]
 
+/-- Isometric algebras `n(Φ)`, `n(Ψ)` have isometric middle forms. -/
+theorem middle_isometric [CharZero K] (hd : 2 ≤ d) (hm : 1 ≤ m)
+    {Φ Ψ : F K d →ₗ[K] F K d →ₗ[K] K} (h1 : IsDegForm m Φ) (n1 : MidNondeg m Φ)
+    (h2 : IsDegForm m Ψ)
+    (h : ∃ f : N h1 ≃ₗ⁅K⁆ N h2, ∀ a b, form h2 (f a) (f b) = form h1 a b) :
+    ∃ e : deg K d m ≃ₗ[K] deg K d m, ∀ u v : deg K d m, Ψ (e u) (e v) = Φ u v := by
+  obtain ⟨g, hg⟩ := (isometric_iff hd hm h1 n1 h2).1 h
+  let l : deg K d m →ₗ[K] deg K d m :=
+    (lin g.toLinearMap).toLinearMap.restrict fun _ hu => lin_mem g.toLinearMap hu
+  have linj : Function.Injective l := by
+    have left : ∀ u : F K d, lin g.symm.toLinearMap (lin g.toLinearMap u) = u :=
+      lin_lin fun a => g.symm_apply_apply a
+    intro u v huv
+    apply Subtype.ext
+    have := congrArg (fun w : deg K d m => lin g.symm.toLinearMap (w : F K d)) huv
+    simpa [l, left] using this
+  exact ⟨LinearEquiv.ofInjectiveEndo l linj, fun u v => hg u v⟩
+
 end MaximalQuadratic
 
 end

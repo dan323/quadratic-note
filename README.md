@@ -20,6 +20,16 @@ part of the free Lie algebra `F` on `d` generators.
 - **(d)** Isometry classes of graded algebras of dimension `D` correspond to `GL_d`-orbits of these
   forms.
 
+The middle form `β` (the restriction to `F_m`) also gives isometry invariants:
+
+- As quadratic spaces, `n` is `(F_m, β)` plus hyperbolic planes.
+- The isometry class of `β`, and its Gram determinant modulo `2e`-th powers with `e = m w_m / d`,
+  are invariants of `n`.
+- For `(d, index) = (2, 3), (2, 5), (3, 3)` these two classify the graded algebras completely.
+
+- Over an algebraically closed field, the graded algebras of dimension 13 (`d = 2`, index 7)
+  correspond to the Jordan forms of invertible 3×3 matrices up to a scalar.
+
 No claim of novelty is made. See "Relation to earlier work" in the [note](note.pdf).
 
 ## What is formalised
@@ -35,11 +45,14 @@ The Lean code proves parts (a) to (d) and that the index in (b) is `2m - 1`, wit
 | [`DegreeForm.lean`](QuadraticNote/DegreeForm.lean) | Part (b), given a form | `attained`, `index_eq` |
 | [`TraceForm.lean`](QuadraticNote/TraceForm.lean), [`Existence.lean`](QuadraticNote/Existence.lean) | Existence of the form | `exists_degForm` |
 | [`AssociatedGraded.lean`](QuadraticNote/AssociatedGraded.lean) | Part (c) | `associated_graded` |
-| [`Isometry.lean`](QuadraticNote/Isometry.lean) | Part (d) | `isometric_iff` |
+| [`Isometry.lean`](QuadraticNote/Isometry.lean) | Part (d) | `isometric_iff`, `middle_isometric` |
 
 All declarations are in the namespace `MaximalQuadratic`.
 
-**Not formalised:** the Witt formula for `w_i`, the count of invariant forms of degree `2m`, and
+Of the statements about the middle form, only the invariance of its isometry class is formalised
+(`middle_isometric`, for the graded algebras of part (b)).
+
+**Not formalised:** the other statements about the middle form, the Witt formula for `w_i`, the count of invariant forms of degree `2m`, and
 therefore the parameter counts in the note. Parts (c) and (d) are stated in a slightly different
 form from the text; the "Formalisation" section of the note explains how.
 

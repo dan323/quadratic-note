@@ -143,6 +143,40 @@ def middle_data(d, m):
             moved.append(block(act))
     return N, rank(moved)
 
+def det(M):
+    M, r = [row[:] for row in M], 1
+    for c in range(len(M)):
+        p = next((i for i in range(c, len(M)) if M[i][c]), None)
+        if p is None:
+            return 0
+        if p != c:
+            M[c], M[p], r = M[p], M[c], -r
+        r = r * M[c][c] % P
+        inv = pow(M[c][c], P - 2, P)
+        for i in range(c + 1, len(M)):
+            f = M[i][c] * inv % P
+            M[i] = [(a - f * b) % P for a, b in zip(M[i], M[c])]
+    return r % P
+
+def action_det(d, m):
+    """Determinants of a random g on V and of the induced map on F_m."""
+    g = [[random.randrange(P) for _ in range(d)] for _ in range(d)]
+    e = Echelon()
+    Fm = free(d, m)
+    for k, u in enumerate(Fm):
+        assert e.insert(u, {k: 1})
+    rows = []
+    for u in Fm:
+        image = {}
+        for w, c in u.items():
+            term = {(): c}
+            for letter in w:
+                term = {v + (i,): x * g[i][letter] % P for v, x in term.items() for i in range(d)}
+            image = add(image, term)
+        co = e.coords(image)
+        rows.append([co.get(k, 0) for k in range(len(Fm))])
+    return det(g), det(rows)
+
 def quotient(d, t):
     """Build F/rad B explicitly and verify the axioms. Returns graded dimensions."""
     phi = trace_form(d, t + 1)
@@ -199,6 +233,12 @@ if __name__ == "__main__":
     for d, m in ((2, 2), (2, 3), (2, 4), (2, 5), (3, 2), (3, 3)):
         N, orb = middle_data(d, m)
         print(f"  d={d} m={m}: rank={N} formula={d * witt(d, 2 * m - 1) - witt(d, 2 * m)} orbit={orb} parameters={N - orb}", flush=True)
+    print("action on F_m: det = det(g)^e with e = m*w(m)/d")
+    for d, m in ((2, 2), (2, 3), (2, 4), (2, 5), (3, 2), (3, 3)):
+        dg, dm = action_det(d, m)
+        e = m * witt(d, m) // d
+        assert dm == pow(dg, e, P)
+        print(f"  d={d} m={m}: e={e} ok", flush=True)
     print("explicit algebras, all axioms verified")
     for d, t in ((2, 5), (2, 7), (2, 9), (3, 3), (3, 5)):
         dims = quotient(d, t)
