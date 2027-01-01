@@ -26,22 +26,11 @@ variable {m : ℕ} {Φ Ψ : F K d →ₗ[K] F K d →ₗ[K] K}
 
 /-! ### Invariant forms and their quotients -/
 
-/-- A symmetric invariant form on the free algebra. -/
-structure IsInv (Φ : F K d →ₗ[K] F K d →ₗ[K] K) : Prop where
-  symm : ∀ u v, Φ u v = Φ v u
-  invariant : ∀ u v w, Φ ⁅u, v⁆ w = Φ u ⁅v, w⁆
-
 /-- Terms of degree at most `2m`. -/
 structure IsTopForm (m : ℕ) (Φ : F K d →ₗ[K] F K d →ₗ[K] K) : Prop extends IsInv Φ where
   bounded : ∀ {a b : ℕ} {u v : F K d}, u ∈ deg K d a → v ∈ deg K d b → 2 * m < a + b → Φ u v = 0
 
-/-- Homogeneous of degree `k`. -/
-structure IsHom (k : ℕ) (Φ : F K d →ₗ[K] F K d →ₗ[K] K) : Prop extends IsInv Φ where
-  degree : ∀ {a b : ℕ} {u v : F K d}, u ∈ deg K d a → v ∈ deg K d b → a + b ≠ k → Φ u v = 0
-
 variable {Φ Ψ : F K d →ₗ[K] F K d →ₗ[K] K}
-
-lemma IsDegForm.isInv (h : IsDegForm m Φ) : IsInv Φ := ⟨h.symm, h.invariant⟩
 
 /-- The radical of an invariant form is an ideal. -/
 def radI (h : IsInv Φ) : LieIdeal K (F K d) :=
@@ -168,23 +157,6 @@ lemma IsTopForm.eq_zero_ge (h : IsTopForm m Φ) {a b : ℕ} (hab : 2 * m < a + b
   exact ge_induction (P := fun v => Φ u v = 0) (by simp) (fun p q hp hq => by simp [hp, hq])
     (fun j hj v hv => h.bounded hu hv (by omega)) hv
 
-/-- Below and at the middle degree, a top form pairs `deg i` with `deg (2m - i)` without kernel. -/
-lemma top_no_kernel [CharZero K] (h : IsInv Φ) (hn : MidNondeg m Φ) (hd : 2 ≤ d) (i : ℕ)
-    (hi : 1 ≤ i) (him : i ≤ m) (u : F K d) (hu : u ∈ deg K d i)
-    (h0 : ∀ v ∈ deg K d (2 * m - i), Φ u v = 0) : u = 0 := by
-  induction hk : m - i generalizing i u with
-  | zero =>
-    obtain rfl : i = m := by omega
-    exact hn u hu fun v hv => h0 v (by rwa [show 2 * i - i = i by omega])
-  | succ k ih =>
-    refine eq_zero_of_central hd hi hu fun j => ?_
-    refine ih (i + 1) (by omega) (by omega) _ (lie_x_mem j hu) (fun w hw => ?_) (by omega)
-    have h2 := h0 ⁅x j, w⁆ (by
-      have := lie_x_mem j hw
-      rwa [show 2 * m - (i + 1) + 1 = 2 * m - i by omega] at this)
-    rw [← h.invariant] at h2
-    rw [← lie_skew, map_neg, LinearMap.neg_apply, h2, neg_zero]
-
 /-- Every functional on `deg j`, `j ≤ m`, is given by an element of `deg (2m - j)`. -/
 lemma top_pair_surj [CharZero K] (h : IsInv Φ) (hn : MidNondeg m Φ) (hd : 2 ≤ d) {j : ℕ}
     (hj : 1 ≤ j) (hjm : j ≤ m) (φ : Dual K (deg K d j)) :
@@ -197,7 +169,7 @@ lemma top_pair_surj [CharZero K] (h : IsInv Φ) (hn : MidNondeg m Φ) (hd : 2 �
       rw [Submodule.eq_bot_iff]
       intro w hw
       rw [Submodule.mem_dualCoannihilator] at hw
-      refine Subtype.ext (top_no_kernel h hn hd j hj hjm _ w.2 fun v hv => ?_)
+      refine Subtype.ext (no_kernel h hn hd j hj hjm _ w.2 fun v hv => ?_)
       rw [h.symm]
       exact hw _ ⟨⟨v, hv⟩, rfl⟩
     rw [h0, Submodule.dualAnnihilator_bot]

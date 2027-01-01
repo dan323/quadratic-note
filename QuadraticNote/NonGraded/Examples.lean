@@ -110,31 +110,6 @@ theorem graded_of_two_five {Φ : F K 2 →ₗ[K] F K 2 →ₗ[K] K} (h : IsTopFo
 
 /-! ### Index 9, two generators -/
 
-omit [CharZero K] in
-/-- A rotation invariant function supported on length `k` gives a form of degree `k`. -/
-lemma isHom_cycForm {d k : ℕ} (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = φ (b ++ a))
-    (h0 : ∀ l, l.length ≠ k → φ l = 0) : IsHom k (cycForm φ) where
-  symm u v := tau_mul_comm φ hφ _ _
-  invariant u v w := by
-    simp only [cycForm_apply, LieHom.map_lie, LieRing.of_associative_ring_bracket]
-    rw [sub_mul, mul_sub, map_sub, map_sub, mul_assoc, mul_assoc (α v),
-      tau_mul_comm φ hφ (α v), mul_assoc]
-  degree {a b u v} hu hv hab := by
-    rw [cycForm_apply, tau_apply]
-    refine Finset.sum_eq_zero fun w hw => ?_
-    rw [h0, mul_zero]
-    intro hl
-    classical
-    obtain ⟨p, hp, q, hq, rfl⟩ := Finset.mem_mul.1 (MonoidAlgebra.support_coeff_mul_subset _ _ hw)
-    refine hab ?_
-    have la : p.toList.length = a := by
-      by_contra hne
-      exact Finsupp.mem_support_iff.1 hp (α_homogeneous hu p.toList hne)
-    have lb : q.toList.length = b := by
-      by_contra hne
-      exact Finsupp.mem_support_iff.1 hq (α_homogeneous hv q.toList hne)
-    rw [← la, ← lb, ← hl, FreeMonoid.toList_mul, List.length_append]
-
 /-- Three words of length `9`. -/
 def w9 : Fin 3 → List (Fin 2) :=
   ![[0, 0, 0, 0, 0, 1, 0, 1, 1], [0, 0, 0, 0, 1, 0, 1, 1, 1], [0, 0, 0, 1, 0, 1, 1, 1, 1]]

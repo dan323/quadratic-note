@@ -99,16 +99,12 @@ lemma midNondeg_add {T ψ : F K d →ₗ[K] F K d →ₗ[K] K} (hm : 1 ≤ m) (h
   have := h0 v hv
   rwa [LinearMap.add_apply, LinearMap.add_apply, hψ.degree hu hv (by omega), add_zero] at this
 
-/-- If `n(T + ψ)` is isometric to a graded algebra then `ψ` is the symmetric part of a
-derivation. -/
-theorem mem_range_delta [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m)
-    {T ψ : F K d →ₗ[K] F K d →ₗ[K] K} (hT : IsDegForm m T) (hn : MidNondeg m T)
-    (hψ : IsHom (2 * m - 1) ψ) (hΨ : IsDegForm m Ψ)
-    (iso : Isometric hΨ.isInv (isTopForm_add hT hψ).toIsInv) :
-    ψ ∈ LinearMap.range (delta T) := by
-  set Φ := T + ψ with hΦ
-  have top : IsTopForm m Φ := isTopForm_add hT hψ
-  have nd : MidNondeg m Φ := midNondeg_add (by omega) hn hψ
+/-- An isometry from a graded algebra can be lifted to an endomorphism of the free algebra which is
+the identity in degree one. -/
+lemma exists_unipotent_lift [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m) (top : IsTopForm m Φ)
+    (nd : MidNondeg m Φ) (hΨ : IsDegForm m Ψ) (iso : Isometric hΨ.isInv top.toIsInv) :
+    ∃ Θ : F K d →ₗ⁅K⁆ F K d, (∀ i, Θ (x i) - x i ∈ ge K d 2) ∧
+      ∀ a b, a + b ≠ 2 * m → ∀ u ∈ deg K d a, ∀ v ∈ deg K d b, Φ (Θ u) (Θ v) = 0 := by
   obtain ⟨f, hf⟩ := iso
   have lift : ∀ i : Fin d, ∃ w, qmk top.toIsInv w = f (qmk hΨ.isInv (x i)) :=
     fun i => qmk_surjective _ _
@@ -175,7 +171,7 @@ theorem mem_range_delta [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m)
         (fun p q hp hq => by rw [map_add]; exact add_mem hp hq)
         (fun n hn u hu => ge_anti hn (Θge n u hu)) ha
     have h3 : vec (g a - b) = (0 : F K d) := by
-      refine top_no_kernel top.toIsInv nd hd 1 le_rfl (by omega) _ (vec_mem _) fun v hv => ?_
+      refine no_kernel top.toIsInv nd hd 1 le_rfl (by omega) _ (vec_mem _) fun v hv => ?_
       have gv : v ∈ ge K d (2 * m - 1) := mem_ge le_rfl hv
       have z1 := top.eq_zero_ge (by omega) (Θvec a) gv
       have z2 := top.eq_zero_ge (by omega) h2 gv
@@ -196,6 +192,22 @@ theorem mem_range_delta [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m)
     change Θ (lin e.symm.toLinearMap (x i)) - x i ∈ ge K d 2
     rw [lin_x]
     exact this
+  refine ⟨Θ', Θ'x, fun a b hab u hu v hv => ?_⟩
+  change Φ (Θ (lin e.symm.toLinearMap u)) (Θ (lin e.symm.toLinearMap v)) = 0
+  rw [forms]
+  exact hΨ.degree (lin_mem _ hu) (lin_mem _ hv) hab
+
+/-- If `n(T + ψ)` is isometric to a graded algebra then `ψ` is the symmetric part of a
+derivation. -/
+theorem mem_range_delta [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m)
+    {T ψ : F K d →ₗ[K] F K d →ₗ[K] K} (hT : IsDegForm m T) (hn : MidNondeg m T)
+    (hψ : IsHom (2 * m - 1) ψ) (hΨ : IsDegForm m Ψ)
+    (iso : Isometric hΨ.isInv (isTopForm_add hT hψ).toIsInv) :
+    ψ ∈ LinearMap.range (delta T) := by
+  set Φ := T + ψ with hΦ
+  have top : IsTopForm m Φ := isTopForm_add hT hψ
+  have nd : MidNondeg m Φ := midNondeg_add (by omega) hn hψ
+  obtain ⟨Θ', Θ'x, Θ'deg⟩ := exists_unipotent_lift hd hm top nd hΨ iso
   choose y ymem yz using fun i => ge_split (Θ'x i)
   obtain ⟨D, Dx⟩ := exists_derivation y
   have Dmem : D ∈ derOne K d := fun i => by rw [Dx]; exact ymem i
@@ -248,10 +260,7 @@ theorem mem_range_delta [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m)
     intro a b hab u hu v hv
     have hDu := derOne_degree Dmem hu
     have hDv := derOne_degree Dmem hv
-    have h0 : Φ (Θ' u) (Θ' v) = 0 := by
-      change Φ (Θ (lin e.symm.toLinearMap u)) (Θ (lin e.symm.toLinearMap v)) = 0
-      rw [forms]
-      exact hΨ.degree (lin_mem _ hu) (lin_mem _ hv) (by omega)
+    have h0 : Φ (Θ' u) (Θ' v) = 0 := Θ'deg a b (by omega) u hu v hv
     set h := Θ' u - u - D u with hh
     set k := Θ' v - v - D v with hk
     have e1 : Θ' u = u + D u + h := by rw [hh]; abel

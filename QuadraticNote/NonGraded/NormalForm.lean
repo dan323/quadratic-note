@@ -138,17 +138,17 @@ lemma remove_degree [CharZero K] (h : IsTopForm m Φ) (hn : MidNondeg m Φ) (hd 
     linear_combination (-(Φ u v)) * this
 
 /-- **Normal form.** Every algebra of maximal dimension is isometric to one whose form has no terms
-of degree `≤ m + 1`, with the same top part. -/
+of degree `≤ m + 1`, which agrees with the given one above degree `m + 1`. -/
 theorem normal_form [CharZero K] (h : IsTopForm m Φ) (hn : MidNondeg m Φ) (hd : 2 ≤ d)
     (hm : 2 ≤ m) :
     ∃ (Φ' : F K d →ₗ[K] F K d →ₗ[K] K) (h' : IsTopForm m Φ'), MidNondeg m Φ' ∧
       Isometric h'.toIsInv h.toIsInv ∧
-      (∀ a b, a + b = 2 * m → ∀ u ∈ deg K d a, ∀ v ∈ deg K d b, Φ' u v = Φ u v) ∧
+      (∀ a b, m + 1 < a + b → ∀ u ∈ deg K d a, ∀ v ∈ deg K d b, Φ' u v = Φ u v) ∧
       (∀ a b, a + b ≤ m + 1 → ∀ u ∈ deg K d a, ∀ v ∈ deg K d b, Φ' u v = 0) := by
   have step : ∀ j, j ≤ m →
       ∃ (Φ' : F K d →ₗ[K] F K d →ₗ[K] K) (h' : IsTopForm m Φ'), MidNondeg m Φ' ∧
         Isometric h'.toIsInv h.toIsInv ∧
-        (∀ a b, a + b = 2 * m → ∀ u ∈ deg K d a, ∀ v ∈ deg K d b, Φ' u v = Φ u v) ∧
+        (∀ a b, m + 1 < a + b → ∀ u ∈ deg K d a, ∀ v ∈ deg K d b, Φ' u v = Φ u v) ∧
         (∀ a b, m + 1 - j < a + b → a + b ≤ m + 1 →
           ∀ u ∈ deg K d a, ∀ v ∈ deg K d b, Φ' u v = 0) := by
     intro j

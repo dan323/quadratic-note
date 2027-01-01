@@ -257,9 +257,59 @@ $000001011$, $000010111$, $000101111$ give three independent forms of degree $9$
 ($(u,v)\mapsto$ the sum of the coefficients, in the tensor $uv$, of the rotations of the word), so this does not
 depend on~\eqref{count}. For $(d,t)=(3,7)$, $N_7=36>9$.
 
-So the bound $m+1$ of Theorem~\ref{normal} cannot be raised in general, although it is not always
-the best possible: for $d=2$, $t=7$ there are no forms of degree $7$, and the theorem leaves degree
-$6$ undecided.
+So the bound $m+1$ of Theorem~\ref{normal} cannot be raised in general. For $d=2$, $t=7$ there are
+no forms of degree $7$, and what happens in degree $6$ depends on the middle form.
+
+\section{Dimension 13: which algebras are graded}\label{which}
+Let $d=2$, $t=7$, over any field of characteristic zero, and write $\beta_\Phi(u,v)=q_0(Au,v)$ on
+$F_4$ as in Theorem~\ref{thirteen}.
+
+\begin{theorem}\label{criterion}
+If $-\frac12\tr A$ is not an eigenvalue of $A$, every algebra of dimension $13$ with middle operator
+$A$ is isometric to a graded one. If it is an eigenvalue, some algebra with middle operator $A$ is
+not isometric to any graded one.
+\end{theorem}
+\begin{proof}
+Let $z=[x_0,x_1]$, $u_i=[x_i,z]$, and let $w_0,w_1,w_2$ be the basis
+$[x_0,u_0]$, $[x_1,u_0]=[x_0,u_1]$, $[x_1,u_1]$ of $F_4$. A form of degree $6$ is determined by its
+values on the $u_i$. Let $\Delta$ be a derivation with $\Delta x_0=au_0+bu_1$,
+$\Delta x_1=cu_0+eu_1$, and put $G=(\Phi(w_i,w_j))$, $\tau=\tr A$ and $v=(c,e-a,-b)$. Then
+$\Delta z=c\,w_0+(e-a)w_1-b\,w_2$, and $\Phi(u_0,[z,u_1])=\tau$. Invariance gives
+\begin{equation}\label{symm}
+  \bigl(\delta\Delta(u_0,u_0),\ \delta\Delta(u_0,u_1),\ \delta\Delta(u_1,u_1)\bigr)
+  =-(2G+\tau q_0)\,v=-q_0\,(2A+\tau)\,v .
+\end{equation}
+Forms of degree $7$ vanish. So if $\det(2A+\tau)\ne0$, some $\Delta$ has $\delta\Delta$ equal to the
+part of degree $6$ of $\Phi$; the substitution $x_i\mapsto x_i-\Delta x_i$ removes that part, and
+Theorem~\ref{normal} removes the degrees $\le5$.
+
+If $\det(2A+\tau)=0$, choose $\psi$ of degree $6$ whose values on the $u_i$ are not in the image of
+$q_0(2A+\tau)$, and suppose $\n(T+\psi)$ is isometric to a graded algebra, by a lift $\Theta$ with
+linear part the identity. Its part of degree one is $x_i\mapsto[h,x_i]$ for some $h\in V$, because
+$F_2$ is a line. Composing $\Theta$ with $\exp(-\mathrm{ad}\,h)$, truncated after the second order,
+does not change the terms of degree $6$ of the graded form, by invariance, and leaves a substitution
+$x_i\mapsto x_i+\Delta x_i+\cdots$ with $\Delta x_i\in F_3$. Hence $\psi+\delta\Delta=0$,
+contradicting~\eqref{symm}.
+\end{proof}
+
+Invertible operators with $\det(2A+\tr A)=0$ exist, for example with eigenvalues $1,2,-5$.
+With Theorem~\ref{three}, which covers index $3$ and $(d,t)=(2,5)$, and since every other $(d,t)$
+with $t\ge5$ has $D\ge13$, this gives: \emph{the smallest maximal algebra of odd index which is not isometric to a
+graded one has dimension $13$.}
+
+Over an algebraically closed field, Theorems~\ref{thirteen} and~\ref{criterion} classify \emph{all}
+algebras whose operator satisfies the condition. The exceptions are $\mathrm{diag}(a,b,c)$ with
+$3a+b+c=0$ (up to order), and $J_2(a)\oplus(b)$ with $b=-4a$ or $b=-\frac23a$; $J_3$ is never
+exceptional. The classification of the algebras over the exceptional operators is not settled here.
+
+\begin{remark}[Conjecture]
+Inner derivations $\mathrm{ad}\,y$, $y\in F_s$, give $\delta=0$. So the maps
+$V\to F_{s+1}$ contribute at most $d\,w_{s+1}-w_s$ dimensions to the invariant forms of degree
+$2m-s$. Conjecture: for a general $\Phi_{2m}$ the rank is $\min(N_{2m-s},\,d\,w_{s+1}-w_s)$. The
+script \texttt{ranks.py} confirms this modulo $1000003$, for one random form in each of the cases
+$(d,m)$ with $d=2$, $m\le7$; $d=3$, $m\le4$; $d=4$, $m\le3$; and $(5,2)$. If true, non-graded
+algebras over a general middle form occur exactly when $N_{2m-s}>d\,w_{s+1}-w_s$ for some $s$.
+\end{remark}
 
 \section{Consequences}\label{cons}
 Over an algebraically closed field, the isometry classes in (d) depend on at least $N_m-d^2$
@@ -321,7 +371,7 @@ $\det\rho_m(g)=(\det g)^e$ for random $g$.
 \section{Formalisation}
 The Lake project next to this note (\texttt{QuadraticNote/}, where \texttt{Main} below stands for \texttt{MainTheorem}) proves, in Lean 4 with Mathlib and
 without \texttt{sorry}, parts (a)--(d) of Theorem~3, that the index in (b) is $2m-1$, and the results
-of Sections~4 and~\ref{nongraded}.
+of Sections~4, \ref{nongraded} and~\ref{which}.
 \begin{center}
 \begin{tabular}{ll}
 \toprule
@@ -338,6 +388,7 @@ of Sections~4 and~\ref{nongraded}.
 \texttt{NonGraded/NormalForm} & Theorem~\ref{normal}; Theorem~\ref{three}, $t=3$\\
 \texttt{NonGraded/Obstruction} & Theorem~\ref{obstruction}\\
 \texttt{NonGraded/Examples} & $(2,5)$ in Theorem~\ref{three}; the $(2,9)$ example\\
+\texttt{NonGraded/Thirteen} & Theorem~\ref{criterion}\\
 \bottomrule
 \end{tabular}
 \end{center}

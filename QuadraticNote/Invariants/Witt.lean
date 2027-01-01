@@ -323,7 +323,7 @@ theorem leading_equivalent [CharZero K] {L' : Type*} [LieRing L'] [LieAlgebra K 
     intro a ha
     have h0 : lin g (vec a) = 0 := by rw [lin_vec, LinearMap.mem_ker.1 ha, map_zero]
     have : vec a = (0 : F K d) := by
-      refine no_kernel h1 n1 hd 1 le_rfl hm _ (vec_mem a) fun v _ => ?_
+      refine no_kernel h1.isInv n1 hd 1 le_rfl hm _ (vec_mem a) fun v _ => ?_
       rw [all, pull_apply, h0, map_zero, LinearMap.zero_apply]
     exact vec_injective (this.trans (map_zero _).symm)
   refine ⟨LinearEquiv.ofInjectiveEndo g ginj, fun u v => ?_⟩

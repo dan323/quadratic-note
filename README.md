@@ -39,6 +39,11 @@ of degree `m + 1` or less. Consequently all of them are graded when `t = 3`, and
 `t = 5`. This fails in general: for `d = 2`, `t = 9` there is one of dimension 22 which is not
 isometric to any graded one.
 
+**Dimension 13** (`d = 2`, `t = 7`). Write the middle form as `q0(A·, ·)`, where `q0` is the
+discriminant form on binary quadratics. Every algebra with this middle form is graded exactly when
+`-tr A / 2` is not an eigenvalue of `A`. So 13 is the smallest dimension of a maximal algebra of odd index which
+is not isometric to a graded one.
+
 ## What is formalised
 
 The Lean code proves parts (a) to (d), that the index in (b) is `2m - 1`, and the statements about
@@ -101,12 +106,17 @@ Complete classifications.
 | [`NormalForm.lean`](QuadraticNote/NonGraded/NormalForm.lean) | Removing the low degrees | `normal_form`, `index_three_is_graded` |
 | [`Obstruction.lean`](QuadraticNote/NonGraded/Obstruction.lean) | When no graded algebra is isometric | `mem_range_delta`, `exists_not_graded` |
 | [`Examples.lean`](QuadraticNote/NonGraded/Examples.lean) | Dimension 8 is always graded; dimension 22 is not | `graded_of_two_five`, `exists_not_graded_two_nine` |
+| [`Thirteen.lean`](QuadraticNote/NonGraded/Thirteen.lean) | Exactly which algebras of dimension 13 are graded | `graded_of_det_ne_zero`, `exists_not_graded_of_det_eq_zero` |
 
 All declarations are in the namespace `MaximalQuadratic`.
 
 **Not formalised:** the Witt formula for `w_i`, the count of invariant forms of degree `2m`, and
 therefore the parameter counts in the note. Some statements are in a slightly different form from
 the text; the "Formalisation" section of the note explains how.
+
+## The conjecture
+
+`python3 ranks.py` reproduces the numerical evidence for the rank conjecture stated in the note.
 
 ## Building
 

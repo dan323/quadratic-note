@@ -23,6 +23,15 @@ variable {K : Type*} [Field K] {d : ℕ}
 local notation "x" => gen K
 local notation "word" => wrd K
 
+/-- A symmetric invariant form on the free algebra. -/
+structure IsInv (Φ : F K d →ₗ[K] F K d →ₗ[K] K) : Prop where
+  symm : ∀ u v, Φ u v = Φ v u
+  invariant : ∀ u v w, Φ ⁅u, v⁆ w = Φ u ⁅v, w⁆
+
+/-- Homogeneous of degree `k`. -/
+structure IsHom (k : ℕ) (Φ : F K d →ₗ[K] F K d →ₗ[K] K) : Prop extends IsInv Φ where
+  degree : ∀ {a b : ℕ} {u v : F K d}, u ∈ deg K d a → v ∈ deg K d b → a + b ≠ k → Φ u v = 0
+
 /-- A symmetric invariant form on the free algebra pairing only degrees adding up to `2m`. -/
 structure IsDegForm (m : ℕ) (Φ : F K d →ₗ[K] F K d →ₗ[K] K) : Prop where
   symm : ∀ u v, Φ u v = Φ v u
@@ -34,6 +43,8 @@ def MidNondeg (m : ℕ) (Φ : F K d →ₗ[K] F K d →ₗ[K] K) : Prop :=
   ∀ u ∈ deg K d m, (∀ v ∈ deg K d m, Φ u v = 0) → u = 0
 
 variable {m : ℕ} {Φ : F K d →ₗ[K] F K d →ₗ[K] K}
+
+lemma IsDegForm.isInv (h : IsDegForm m Φ) : IsInv Φ := ⟨h.symm, h.invariant⟩
 
 /-- `Φ u v` only sees the component of `v` in the complementary degree. -/
 lemma eq_zero_of_forall (h : IsDegForm m Φ) {a : ℕ} {u : F K d} (hu : u ∈ deg K d a)
@@ -85,21 +96,21 @@ lemma eq_of_middle {Ψ : F K d →ₗ[K] F K d →ₗ[K] K} (h : IsDegForm m Φ)
   exact free_induction (P := fun v => Φ u v = Ψ u v) (by simp)
     (fun a b ha hb => by simp [ha, hb]) (fun j v hv => hom i j u hu v hv) v
 
-/-- Below and at the middle degree, `Φ` pairs `deg i` with `deg (2m - i)` without kernel. -/
-theorem no_kernel [CharZero K] (h0 : IsDegForm m Φ) (hn : MidNondeg m Φ) (hd : 2 ≤ d) (i : ℕ) (hi : 1 ≤ i) (him : i ≤ m)
-    (u : F K d) (hu : u ∈ deg K d i)
-    (h : ∀ v ∈ deg K d (2 * m - i), Φ u v = 0) : u = 0 := by
+/-- Below and at the middle degree, an invariant form pairs `deg i` with `deg (2m - i)` without kernel. -/
+theorem no_kernel [CharZero K] (h : IsInv Φ) (hn : MidNondeg m Φ) (hd : 2 ≤ d) (i : ℕ)
+    (hi : 1 ≤ i) (him : i ≤ m) (u : F K d) (hu : u ∈ deg K d i)
+    (h0 : ∀ v ∈ deg K d (2 * m - i), Φ u v = 0) : u = 0 := by
   induction hk : m - i generalizing i u with
   | zero =>
     obtain rfl : i = m := by omega
-    exact hn u hu fun v hv => h v (by rwa [show 2 * i - i = i by omega])
+    exact hn u hu fun v hv => h0 v (by rwa [show 2 * i - i = i by omega])
   | succ k ih =>
     refine eq_zero_of_central hd hi hu fun j => ?_
     refine ih (i + 1) (by omega) (by omega) _ (lie_x_mem j hu) (fun w hw => ?_) (by omega)
-    have h2 := h ⁅x j, w⁆ (by
+    have h2 := h0 ⁅x j, w⁆ (by
       have := lie_x_mem j hw
       rwa [show 2 * m - (i + 1) + 1 = 2 * m - i by omega] at this)
-    rw [← h0.invariant] at h2
+    rw [← h.invariant] at h2
     rw [← lie_skew, map_neg, LinearMap.neg_apply, h2, neg_zero]
 
 /-- The radical of `Φ`. -/
@@ -217,7 +228,7 @@ lemma finrank_range_pairing [CharZero K] (hn : MidNondeg m Φ) (hd : 2 ≤ d) {i
     refine LinearMap.finrank_range_of_inj ?_
     rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
     intro u hu
-    exact Subtype.ext (no_kernel h hn hd i hi him _ u.2 fun v hv => LinearMap.congr_fun hu ⟨v, hv⟩)
+    exact Subtype.ext (no_kernel h.isInv hn hd i hi him _ u.2 fun v hv => LinearMap.congr_fun hu ⟨v, hv⟩)
   · rw [min_eq_right (by omega)]
     have : LinearMap.range (pairing m Φ i) = ⊤ := by
       rw [← Subspace.dualCoannihilator_dualAnnihilator_eq
@@ -227,7 +238,7 @@ lemma finrank_range_pairing [CharZero K] (hn : MidNondeg m Φ) (hd : 2 ≤ d) {i
         rw [Submodule.eq_bot_iff]
         intro v hv
         rw [Submodule.mem_dualCoannihilator] at hv
-        refine Subtype.ext (no_kernel h hn hd (2 * m - i) (by omega) (by omega) _ v.2
+        refine Subtype.ext (no_kernel h.isInv hn hd (2 * m - i) (by omega) (by omega) _ v.2
           fun u hu => ?_)
         rw [show 2 * m - (2 * m - i) = i by omega] at hu
         rw [h.symm]
@@ -342,7 +353,7 @@ theorem index_eq [CharZero K] (hn : MidNondeg m Φ) (hd : 2 ≤ d) (hm : 1 ≤ m
     exact this
   let i : Fin d := ⟨0, by omega⟩
   have hx : (x i : F K d) = 0 := by
-    refine no_kernel h hn hd 1 le_rfl hm _ (x_mem i) fun v hv => ?_
+    refine no_kernel h.isInv hn hd 1 le_rfl hm _ (x_mem i) fun v hv => ?_
     rw [h.symm]
     exact (mk_eq_zero h v).1 (zero v hv) _
   have := congrArg (α (K := K) (d := d)) hx

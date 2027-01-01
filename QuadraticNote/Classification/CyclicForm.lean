@@ -55,9 +55,9 @@ lemma tau_mul_comm (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = φ (b
       rw [single_mul_single, single_mul_single, tau_single, tau_single, FreeMonoid.toList_mul,
         FreeMonoid.toList_mul, hφ, mul_comm c]
 
-/-- A rotation invariant function supported on length `2m` gives a form of degree `2m`. -/
-lemma isDegForm_cycForm (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = φ (b ++ a))
-    (h0 : ∀ l, l.length ≠ 2 * m → φ l = 0) : IsDegForm m (cycForm φ) where
+/-- A rotation invariant function supported on length `k` gives a form of degree `k`. -/
+lemma isHom_cycForm {k : ℕ} (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = φ (b ++ a))
+    (h0 : ∀ l, l.length ≠ k → φ l = 0) : IsHom k (cycForm φ) where
   symm u v := tau_mul_comm φ hφ _ _
   invariant u v w := by
     simp only [cycForm_apply, LieHom.map_lie, LieRing.of_associative_ring_bracket]
@@ -78,6 +78,12 @@ lemma isDegForm_cycForm (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = 
       by_contra hne
       exact Finsupp.mem_support_iff.1 hq (α_homogeneous hv q.toList hne)
     rw [← la, ← lb, ← hl, FreeMonoid.toList_mul, List.length_append]
+
+/-- The case `k = 2m`. -/
+lemma isDegForm_cycForm (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = φ (b ++ a))
+    (h0 : ∀ l, l.length ≠ 2 * m → φ l = 0) : IsDegForm m (cycForm φ) :=
+  have h := isHom_cycForm φ hφ h0
+  { symm := h.symm, invariant := h.invariant, degree := h.degree }
 
 /-- The indicator of the rotations of `w`. -/
 def cyc (w l : List (Fin d)) : K := if l.IsRotated w then 1 else 0

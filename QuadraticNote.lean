@@ -13,3 +13,4 @@ import QuadraticNote.Classification.Thirteen
 import QuadraticNote.NonGraded.NormalForm
 import QuadraticNote.NonGraded.Obstruction
 import QuadraticNote.NonGraded.Examples
+import QuadraticNote.NonGraded.Thirteen
