@@ -1,12 +1,16 @@
-import QuadraticNote.NonGraded
-import QuadraticNote.CyclicForm
+import QuadraticNote.NonGraded.NormalForm
+import QuadraticNote.NonGraded.Obstruction
+import QuadraticNote.Classification.CyclicForm
+import QuadraticNote.MainTheorem.Existence
 
 /-!
-Two cases of `NonGraded.lean`.
+# Two examples
 
-* `(d, t) = (2, 5)`: there are no invariant forms of degree `5`, so every algebra is graded.
+* `(d, t) = (2, 5)`: there are no invariant forms of degree `5`, so every algebra is graded
+  (`graded_of_two_five`).
 * `(d, t) = (2, 9)`: there are three independent invariant forms of degree `9`, so some algebra of
-  dimension `22` is not isometric to any graded one. No counting formula is used.
+  dimension `22` is not isometric to any graded one (`exists_not_graded_two_nine`). No counting
+  formula is used.
 -/
 
 open LieModule Module MonoidAlgebra
@@ -107,6 +111,7 @@ theorem graded_of_two_five {Φ : F K 2 →ₗ[K] F K 2 →ₗ[K] K} (h : IsTopFo
 /-! ### Index 9, two generators -/
 
 omit [CharZero K] in
+/-- A rotation invariant function supported on length `k` gives a form of degree `k`. -/
 lemma isHom_cycForm {d k : ℕ} (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = φ (b ++ a))
     (h0 : ∀ l, l.length ≠ k → φ l = 0) : IsHom k (cycForm φ) where
   symm u v := tau_mul_comm φ hφ _ _
@@ -144,12 +149,14 @@ lemma isHom_form9 (i : Fin 3) : IsHom 9 (form9 (K := K) i) :=
 /-- Arguments separating the three forms. -/
 def u9 : Fin 3 → Fin 2 := ![1, 0, 0]
 
+/-- The second arguments separating the three forms. -/
 def v9 : Fin 3 → List (Fin 2) :=
   ![[0, 0, 0, 0, 0, 1, 0, 1], [1, 1, 1, 0, 0, 0, 0, 1], [1, 1, 1, 1, 0, 0, 0, 1]]
 
 set_option maxHeartbeats 4000000 in
 -- brackets of length eight have up to 128 terms
 omit [CharZero K] in
+/-- The matrix of values of the three forms is diagonal. -/
 lemma form9_values (i j : Fin 3) :
     form9 (K := K) i (x (u9 j)) (word (v9 j)) = if i = j then ![-2, 2, 2] i else 0 := by
   fin_cases i <;> fin_cases j <;>
@@ -176,6 +183,7 @@ lemma linearIndependent_of_values {ι M : Type*} [Fintype ι] [DecidableEq ι] [
     exact (mul_eq_zero.1 h).resolve_right (hval j)
   exact LinearIndependent.of_comp L hL
 
+/-- The three forms of degree `9` are linearly independent. -/
 lemma linearIndependent_form9 : LinearIndependent K (form9 (K := K)) :=
   linearIndependent_of_values (M := F K 2) form9 (fun j => x (u9 j)) (fun j => word (v9 j))
     ![-2, 2, 2] (fun i => by fin_cases i <;> norm_num) form9_values

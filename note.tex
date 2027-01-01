@@ -319,27 +319,25 @@ invariance and nondegeneracy verified on all basis triples. It also tests
 $\det\rho_m(g)=(\det g)^e$ for random $g$.
 
 \section{Formalisation}
-The Lake project next to this note (\texttt{QuadraticNote/}) proves, in Lean 4 with Mathlib and
+The Lake project next to this note (\texttt{QuadraticNote/}, where \texttt{Main} below stands for \texttt{MainTheorem}) proves, in Lean 4 with Mathlib and
 without \texttt{sorry}, parts (a)--(d) of Theorem~3, that the index in (b) is $2m-1$, and the results
 of Sections~4 and~\ref{nongraded}.
 \begin{center}
 \begin{tabular}{ll}
 \toprule
-\texttt{Quadratic.lean} & orthogonality of the central series\\
-\texttt{Grading.lean} & the grading of the free Lie algebra\\
-\texttt{DynkinSpechtWever.lean} & its embedding in the tensor algebra\\
-\texttt{Bound.lean} & (a)\\
-\texttt{DegreeForm.lean} & (b) for every $\Phi$ nondegenerate on $F_m$\\
-\texttt{TraceForm.lean}, \texttt{Existence.lean} & Lemma~\ref{exist}\\
-\texttt{AssociatedGraded.lean} & (c)\\
-\texttt{Isometry.lean} & (d); invariance of the middle form\\
-\texttt{Witt.lean} & Theorem~\ref{witt}; reduction to the graded case\\
-\texttt{Determinant.lean} & Theorem~\ref{inv}\\
-\texttt{CyclicForm.lean} & forms from cyclic functionals on words\\
-\texttt{SmallCases.lean} & Theorem~\ref{complete}\\
-\texttt{Orthogonal.lean}, \texttt{Thirteen.lean} & Theorem~\ref{thirteen}\\
-\texttt{NonGraded.lean} & Theorems~\ref{normal}, \ref{obstruction}; Theorem~\ref{three}, $t=3$\\
-\texttt{NonGradedExamples.lean} & $(2,5)$ in Theorem~\ref{three}; the $(2,9)$ example\\
+\texttt{FreeLie/} & facts on the free Lie algebra\\
+\texttt{Main/Orthogonality}, \texttt{/Bound} & (a)\\
+\texttt{Main/DegreeForm} & (b) for every $\Phi$ nondegenerate on $F_m$\\
+\texttt{Main/TraceForm}, \texttt{/Existence} & Lemma~\ref{exist}\\
+\texttt{Main/AssociatedGraded} & (c)\\
+\texttt{Main/Isometry} & (d); invariance of the middle form\\
+\texttt{Invariants/Witt} & Theorem~\ref{witt}; reduction to the graded case\\
+\texttt{Invariants/Determinant} & Theorem~\ref{inv}\\
+\texttt{Classification/SmallCases} & Theorem~\ref{complete}\\
+\texttt{Classification/Orthogonal}, \texttt{/Thirteen} & Theorem~\ref{thirteen}\\
+\texttt{NonGraded/NormalForm} & Theorem~\ref{normal}; Theorem~\ref{three}, $t=3$\\
+\texttt{NonGraded/Obstruction} & Theorem~\ref{obstruction}\\
+\texttt{NonGraded/Examples} & $(2,5)$ in Theorem~\ref{three}; the $(2,9)$ example\\
 \bottomrule
 \end{tabular}
 \end{center}

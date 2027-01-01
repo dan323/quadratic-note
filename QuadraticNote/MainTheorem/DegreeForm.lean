@@ -1,8 +1,13 @@
-import QuadraticNote.DynkinSpechtWever
-import QuadraticNote.Bound
+import QuadraticNote.FreeLie.Embedding
+import QuadraticNote.MainTheorem.Bound
 
 /-!
-Invariant forms of degree `2m` and **(b)**: the algebras `n(Φ)` of maximal dimension.
+# Part (b): the bound is attained
+
+For a symmetric invariant form `Φ` of degree `2m` on the free algebra (`IsDegForm`) which is
+nondegenerate on the middle degree (`MidNondeg`), the quotient `N h` of the free algebra by the
+radical of `Φ` is quadratic, of maximal dimension and of index exactly `2m - 1`
+(`attained`, `index_eq`).
 -/
 
 open LieModule Module
@@ -27,15 +32,6 @@ structure IsDegForm (m : ℕ) (Φ : F K d →ₗ[K] F K d →ₗ[K] K) : Prop wh
 /-- Nondegeneracy on the middle degree. -/
 def MidNondeg (m : ℕ) (Φ : F K d →ₗ[K] F K d →ₗ[K] K) : Prop :=
   ∀ u ∈ deg K d m, (∀ v ∈ deg K d m, Φ u v = 0) → u = 0
-
-/-- A property closed under sums that holds on every degree holds everywhere. -/
-lemma free_induction {P : F K d → Prop} (h0 : P 0) (ha : ∀ a b, P a → P b → P (a + b))
-    (hd : ∀ n, ∀ u ∈ deg K d n, P u) (u : F K d) : P u := by
-  have hu : u ∈ ⨆ n, deg K d n := by rw [iSup_deg]; trivial
-  induction hu using Submodule.iSup_induction' with
-  | mem n u hu => exact hd n u hu
-  | zero => exact h0
-  | add a b _ _ h h' => exact ha a b h h'
 
 variable {m : ℕ} {Φ : F K d →ₗ[K] F K d →ₗ[K] K}
 
@@ -106,7 +102,6 @@ theorem no_kernel [CharZero K] (h0 : IsDegForm m Φ) (hn : MidNondeg m Φ) (hd :
     rw [← h0.invariant] at h2
     rw [← lie_skew, map_neg, LinearMap.neg_apply, h2, neg_zero]
 
-
 /-- The radical of `Φ`. -/
 def radical (h : IsDegForm m Φ) : LieIdeal K (F K d) :=
   { toSubmodule := LinearMap.ker Φ
@@ -121,10 +116,12 @@ abbrev N (h : IsDegForm m Φ) := F K d ⧸ radical h
 
 variable (h : IsDegForm m Φ)
 
+/-- The quotient map onto `n(Φ)`. -/
 def mk : F K d →ₗ[K] N h := (LieSubmodule.Quotient.mk' (radical h)).toLinearMap
 
 lemma mk_surjective : Function.Surjective (mk h) := LieSubmodule.Quotient.surjective_mk' _
 
+/-- The kernel of the quotient map is the radical of `Φ`. -/
 lemma mk_eq_zero (u : F K d) : mk h u = 0 ↔ ∀ v, Φ u v = 0 := by
   rw [show mk h u = 0 ↔ u ∈ radical h from LieSubmodule.Quotient.mk_eq_zero']
   exact ⟨fun h v => LinearMap.congr_fun h v, fun h => LinearMap.ext h⟩
@@ -135,6 +132,7 @@ lemma mk_lie (u v : F K d) : mk h ⁅u, v⁆ = ⁅mk h u, mk h v⁆ := rfl
 def mkLie : F K d →ₗ⁅K⁆ N h := { mk h with map_lie' := fun {a b} => mk_lie h a b }
 
 include h in
+/-- `n(Φ)` vanishes in degrees `≥ 2m`. -/
 lemma mk_of_large {n : ℕ} (hn : 2 * m ≤ n) {u : F K d} (hu : u ∈ deg K d n) : mk h u = 0 := by
   rw [mk_eq_zero]
   refine eq_zero_of_forall h hu fun v hv => ?_
@@ -149,6 +147,7 @@ lemma total_apply (f : (i : Finset.Icc 1 (2 * m - 1)) → deg K d i) :
     total h f = ∑ i, mk h (f i : F K d) := by
   simp [total]
 
+/-- `n(Φ)` is spanned by the degrees `1, …, 2m - 1`. -/
 lemma total_surjective : Function.Surjective (total h) := by
   have : (⨆ n, deg K d n) ≤
       (LinearMap.range (total h)).comap (mk h) := by
@@ -209,6 +208,7 @@ lemma ker_total :
     exact eq_zero_of_forall h (f i).2 fun v hv => LinearMap.congr_fun (hf i) ⟨v, hv⟩
 
 include h in
+/-- The part of degree `i` of `n(Φ)` has the dimension of degree `min i (2m - i)`. -/
 lemma finrank_range_pairing [CharZero K] (hn : MidNondeg m Φ) (hd : 2 ≤ d) {i : ℕ} (hi : 1 ≤ i) (hi2 : i ≤ 2 * m - 1) :
     finrank K (LinearMap.range (pairing m Φ i)) =
       finrank K (deg K d (min i (2 * m - i))) := by
@@ -235,6 +235,7 @@ lemma finrank_range_pairing [CharZero K] (hn : MidNondeg m Φ) (hd : 2 ≤ d) {i
       rw [h0, Submodule.dualAnnihilator_bot]
     rw [this, finrank_top, Subspace.dual_finrank_eq]
 
+/-- The dimension of `n(Φ)`. -/
 theorem finrank_N [CharZero K] (hn : MidNondeg m Φ) (hd : 2 ≤ d) :
     finrank K (N h) =
       ∑ i ∈ Finset.Icc 1 (2 * m - 1), finrank K (deg K d (min i (2 * m - i))) := by
@@ -280,6 +281,7 @@ def form : N h →ₗ[K] N h →ₗ[K] K :=
 
 lemma form_mk (u v : F K d) : form h (mk h u) (mk h v) = Φ u v := rfl
 
+/-- The induced form makes `n(Φ)` quadratic. -/
 lemma isQuadratic_form : IsQuadratic (form h) where
   symm a b := by
     obtain ⟨u, rfl⟩ := mk_surjective h a

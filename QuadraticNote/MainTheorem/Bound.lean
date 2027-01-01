@@ -1,8 +1,11 @@
-import QuadraticNote.Quadratic
-import QuadraticNote.Grading
+import QuadraticNote.MainTheorem.Orthogonality
+import QuadraticNote.FreeLie.Grading
 
 /-!
-**(a)** The bound.
+# Part (a): the bound
+
+A quadratic Lie algebra with `d` generators and index at most `2m - 1` has dimension at most
+`w_m + 2 (w_1 + ⋯ + w_{m-1})`, where `w_i = dim (deg K d i)`. See `bound`.
 -/
 
 open LieModule Module
@@ -67,6 +70,7 @@ section
 
 variable {L : Type*} [LieRing L] [LieAlgebra K L] (π : F K d →ₗ⁅K⁆ L)
 
+/-- The image of an element of degree `n` lies in `C^n`. -/
 lemma map_mem_lcs {n : ℕ} {u : F K d} (hu : u ∈ deg K d n) :
     π u ∈ lowerCentralSeries K L L (n - 1) := by
   have key : ∀ l : List (Fin d), l ≠ [] →
@@ -103,6 +107,7 @@ lemma gmap_single (j n : ℕ) (hn : n ∈ Finset.Icc 1 j) (u : deg K d n) :
     simp
   · simp
 
+/-- The degrees `1, …, j` span `L/C^{j+1}`. -/
 lemma gmap_surjective (hπ : Function.Surjective π) (j : ℕ) :
     Function.Surjective (gmap π j) := by
   set C := (lowerCentralSeries K L L j).toSubmodule with hC

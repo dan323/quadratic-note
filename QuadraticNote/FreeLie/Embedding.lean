@@ -1,7 +1,11 @@
-import QuadraticNote.Grading
+import QuadraticNote.FreeLie.Grading
 
 /-!
-The free Lie algebra inside the tensor algebra, by the Dynkin–Specht–Wever identity.
+# The free Lie algebra inside the tensor algebra
+
+`α : F K d → T K d` sends brackets to commutators. The Dynkin–Specht–Wever identity `D_α` shows
+that it is injective on each positive degree in characteristic zero. As a consequence no nonzero
+homogeneous element commutes with all generators (`eq_zero_of_central`).
 -/
 
 open LieModule Module
@@ -23,8 +27,10 @@ open MonoidAlgebra
 
 /-! ### The image in the tensor algebra -/
 
+/-- The `i`-th letter in the tensor algebra. -/
 def t (i : Fin d) : T K d := single (FreeMonoid.of i) 1
 
+/-- The Lie homomorphism into the tensor algebra sending generators to letters. -/
 noncomputable def α : F K d →ₗ⁅K⁆ T K d := FreeLieAlgebra.lift K t
 
 lemma α_x (i : Fin d) : α (x i : F K d) = t i := FreeLieAlgebra.lift_of_apply _ _
@@ -94,6 +100,7 @@ lemma α_homogeneous {n : ℕ} {u : F K d} (hu : u ∈ deg K d n) (a : List (Fin
 
 /-! ### Dynkin–Specht–Wever -/
 
+/-- The linear map sending a word to its right normed bracket. -/
 noncomputable def D : T K d →ₗ[K] F K d :=
   Finsupp.linearCombination K (fun w : FreeMonoid (Fin d) => word w.toList) ∘ₗ
     (coeffLinearEquiv K).toLinearMap
@@ -101,6 +108,7 @@ noncomputable def D : T K d →ₗ[K] F K d :=
 lemma D_single (w : FreeMonoid (Fin d)) (c : K) : D (single w c) = c • word w.toList := by
   simp [D]
 
+/-- The action of the tensor algebra on the free Lie algebra through `ad`. -/
 noncomputable def θ : T K d →ₐ[K] Module.End K (F K d) :=
   MonoidAlgebra.lift K (Module.End K (F K d)) (FreeMonoid (Fin d))
     (FreeMonoid.lift fun i => LieAlgebra.ad K (F K d) (x i))
@@ -132,6 +140,7 @@ lemma D_t_mul (i : Fin d) (g : T K d) (hg : g.coeff 1 = 0) : D (t i * g) = ⁅x 
         exact fun h => hw (by simpa using congrArg FreeMonoid.ofList h)
   rw [this g, hg, zero_smul, add_zero]
 
+/-- `D` is a map of modules over the tensor algebra, on words of positive length. -/
 lemma D_mul (f g : T K d) (hg : g.coeff 1 = 0) : D (f * g) = θ f (D g) := by
   induction f using MonoidAlgebra.induction_linear with
   | zero => simp
@@ -165,6 +174,7 @@ lemma D_mul (f g : T K d) (hg : g.coeff 1 = 0) : D (f * g) = θ f (D g) := by
 lemma α_coeff_one {n : ℕ} (hn : 1 ≤ n) {u : F K d} (hu : u ∈ deg K d n) : (α u).coeff 1 = 0 :=
   α_homogeneous hu [] (by simp; omega)
 
+/-- **Dynkin–Specht–Wever**: `D (α u) = n u` for `u` of degree `n`. -/
 theorem D_α {n : ℕ} (hn : 1 ≤ n) {u : F K d} (hu : u ∈ deg K d n) : D (α u) = (n : K) • u := by
   have key : ∀ l : List (Fin d), l ≠ [] → D (α (word l : F K d)) = (l.length : K) • word l := by
     refine pos_induction (P := fun n u => D (α u) = (n : K) • u) (fun i => ?_) ?_
@@ -180,6 +190,7 @@ theorem D_α {n : ℕ} (hn : 1 ≤ n) {u : F K d} (hu : u ∈ deg K d n) : D (α
   have : l ≠ [] := by rintro rfl; simp at hl; omega
   rw [← hl]; exact key l this
 
+/-- `α` is injective on each positive degree. -/
 theorem eq_zero_of_α [CharZero K] {n : ℕ} (hn : 1 ≤ n) {u : F K d} (hu : u ∈ deg K d n)
     (h : α u = 0) : u = 0 := by
   have := D_α hn hu

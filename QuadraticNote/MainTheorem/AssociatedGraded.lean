@@ -1,10 +1,11 @@
-import QuadraticNote.DegreeForm
+import QuadraticNote.MainTheorem.DegreeForm
 
 /-!
-**(c)** A quadratic algebra of maximal dimension has associated graded `n(Φ)`, where `Φ` is the
-leading part of its form.
+# Part (c): the associated graded algebra
 
-`lowerCentralSeries K L L k` is `C^{k+1}`.
+If `n` is quadratic of maximal dimension, then the leading part `Φ` of its form, pulled back to the
+free algebra, is of degree `2m` and nondegenerate in the middle, and the associated graded of the
+lower central series of `n` is `N Φ` (`associated_graded`).
 -/
 
 open LieModule Module
@@ -31,6 +32,7 @@ def Dpart (n : ℕ) : T K d →ₗ[K] F K d :=
 /-- The component of degree `n`. -/
 def pr (n : ℕ) : F K d →ₗ[K] F K d := (n : K)⁻¹ • (Dpart n ∘ₗ (α (K := K) (d := d)).toLinearMap)
 
+/-- `pr n` vanishes on the other degrees. -/
 lemma pr_of_mem_ne {n k : ℕ} (h : n ≠ k) {u : F K d} (hu : u ∈ deg K d k) : pr n u = 0 := by
   have : Dpart n (α u) = 0 := by
     rw [Dpart, LinearMap.comp_apply, Finsupp.linearCombination_apply]
@@ -41,6 +43,7 @@ lemma pr_of_mem_ne {n k : ℕ} (h : n ≠ k) {u : F K d} (hu : u ∈ deg K d k) 
     exact Finsupp.mem_support_iff.1 hw (α_homogeneous hu w.toList (by omega))
   simp [pr, this]
 
+/-- `pr n` is the identity on degree `n`. -/
 lemma pr_of_mem [CharZero K] {n : ℕ} (hn : 1 ≤ n) {u : F K d} (hu : u ∈ deg K d n) :
     pr n u = u := by
   have h : Dpart n (α u) = D (α u) := by
@@ -93,6 +96,7 @@ lemma leading_of_mem {a b : ℕ} {u v : F K d} (hu : u ∈ deg K d a) (hv : v �
       simp [pr_of_mem_ne h2 hv]
     · simp [pr_of_mem_ne h1 hu]
 
+/-- The leading part of a quadratic form is a form of degree `2m`. -/
 lemma isDegForm_leading (hB : IsQuadratic B) : IsDegForm m (leading m B π) where
   symm u v := by
     refine free_induction (P := fun u => leading m B π u v = leading m B π v u) (by simp)
@@ -121,6 +125,8 @@ lemma orthogonal_of_lcs {B : L →ₗ[K] L →ₗ[K] K} (hB : IsQuadratic B)
   refine lcs_orth_ucs hB i a ha b (lcs_le_ucs j i ?_ hb)
   exact le_bot_iff.1 (h ▸ antitone_lowerCentralSeries K L L (by omega))
 
+/-- **(c)** The associated graded of an algebra of maximal dimension is `n(Φ)` for the leading
+part `Φ` of its form. -/
 theorem associated_graded [FiniteDimensional K L] {B : L →ₗ[K] L →ₗ[K] K} (hB : IsQuadratic B)
     (π : F K d →ₗ⁅K⁆ L) (hπ : Function.Surjective π) (hd : 2 ≤ d) (hm : 1 ≤ m)
     (h : lowerCentralSeries K L L (2 * m - 1) = ⊥)

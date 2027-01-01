@@ -1,7 +1,11 @@
-import QuadraticNote.DynkinSpechtWever
+import QuadraticNote.FreeLie.Embedding
 
 /-!
-Skew symmetric matrices on truncated words; definiteness in the middle degree.
+# Nondegeneracy in the middle degree
+
+Skew symmetric matrices on the space of words of length at most `m` give a representation `σ` of
+the free algebra. Its trace form is definite on the degree `m` over `ℚ`, hence nondegenerate over
+every field of characteristic zero (`middle_nondegenerate`).
 -/
 
 open LieModule Module
@@ -11,8 +15,6 @@ noncomputable section
 namespace MaximalQuadratic
 
 attribute [local instance 100] LieRing.ofAssociativeRing
-
-/-! ## Part 3: the trace form of skew symmetric matrices on truncated words -/
 
 section Trace
 
@@ -36,6 +38,7 @@ variable {K : Type*} [Field K]
 local notation "x" => gen K
 local notation "word" => wrd K
 
+/-- The representation of the free algebra by skew symmetric matrices on truncated words. -/
 noncomputable def σ : F K d →ₗ⁅K⁆ Matrix (W d m) (W d m) K :=
   FreeLieAlgebra.lift K (Y K)
 
@@ -193,6 +196,7 @@ lemma top_lie (i : Fin d) {n : ℕ} {M : Matrix (W d m) (W d m) K} {f : T K d}
     · refine hs _ _ (by simp; omega) fun hb => hsuf (hb.trans (List.tail_suffix _))
     · rfl
 
+/-- The part of `σ u` raising the length by `deg u` is left multiplication by `α u`. -/
 lemma top_of_mem {n : ℕ} (hn : 1 ≤ n) {u : F K d} (hu : u ∈ deg K d n) :
     Top n (σ (m := m) u) (α u) := by
   have key : ∀ l : List (Fin d), l ≠ [] →
@@ -229,6 +233,7 @@ theorem eq_zero_of_σ [CharZero K] (hm : 1 ≤ m) {u : F K d} (hu : u ∈ deg K 
   rw [← (top_of_mem hm hu).2.1 ⟨a, ha.le⟩ ⟨[], by simp⟩ (by simpa using ha.symm) a (by simp), h]
   rfl
 
+/-- The matrices `σ u` are skew symmetric. -/
 lemma σ_transpose (u : F K d) : (σ (m := m) u)ᵀ = - σ u := by
   let S : LieSubalgebra K (F K d) :=
     { carrier := {u | (σ (m := m) u)ᵀ = - σ u}
@@ -294,6 +299,7 @@ lemma exists_factor : ∃ N : Matrix (W d m × W d m) (List.Vector (Fin d) m) �
       Submodule.Quotient.mk v from (LinearEquiv.symm_apply_eq _).2 (Subtype.ext rfl)]
   rfl
 
+/-- The trace form of `σ` is nondegenerate on the degree `m`. -/
 theorem middle_nondegenerate [CharZero K] (hm : 1 ≤ m) {u : F K d} (hu : u ∈ deg K d m)
     (h : ∀ v ∈ deg K d m, trace (σ (m := m) u * σ v) = 0) : u = 0 := by
   have hspan : deg K d m = Submodule.span K

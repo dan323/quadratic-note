@@ -3,8 +3,10 @@ module
 public import Mathlib
 
 /-!
-Over an algebraically closed field: invertible matrices have polynomial square roots, so similar
-matrices which are self-adjoint for a symmetric form are conjugate by an isometry of it.
+# Orthogonal conjugacy of self-adjoint matrices
+
+Over an algebraically closed field, similar matrices which are self-adjoint for a nondegenerate form
+are conjugate by an isometry of that form (`exists_orthogonal_conj`).
 -/
 
 open Matrix Polynomial

@@ -1,10 +1,12 @@
-import QuadraticNote.SmallCases
-import QuadraticNote.Orthogonal
+import QuadraticNote.Classification.SmallCases
+import QuadraticNote.Classification.Orthogonal
 
 /-!
-Dimension `13`, that is `(d, m) = (2, 4)`, over an algebraically closed field. The middle degree
-carries the discriminant form `q0` of binary quadratics, the middle form is `q0 (A u, v)`, and
-`n(Φ) ≅ n(Ψ)` exactly when the operators `A` are similar up to a scalar.
+# Dimension 13
+
+For `(d, m) = (2, 4)` the degree `4` carries the discriminant form `q0` of binary quadratics, and
+graded algebras correspond to self-adjoint operators `opA` up to similarity and a scalar
+(`classification_two_four`). Every Jordan type occurs (`jordan_types_occur`).
 -/
 
 open LieModule Module Matrix
@@ -44,6 +46,7 @@ lemma sym2_smul (c : K) (G : Matrix (Fin 2) (Fin 2) K) : sym2 (c • G) = c ^ 2 
   ext i j
   fin_cases i <;> fin_cases j <;> simp [sym2] <;> ring
 
+/-- `sym2 G` multiplies the discriminant form by `(det G)²`. -/
 lemma sym2_isometry (G : Matrix (Fin 2) (Fin 2) K) :
     (sym2 G)ᵀ * q0 * sym2 G = G.det ^ 2 • q0 := by
   ext i j
@@ -193,10 +196,12 @@ lemma sym2_surjective [IsAlgClosed K] [CharZero K] (O : Matrix (Fin 3) (Fin 3) K
 
 /-! ### The middle degree -/
 
+/-- Basis words of the degree `4` on two generators. -/
 def w24 : Fin 3 → List (Fin 2) := ![[0, 0, 0, 1], [1, 0, 0, 1], [1, 1, 0, 1]]
 
 lemma w24_length : ∀ i, (w24 i).length = 4 := by decide
 
+/-- The one linear relation among the words of length `4`. -/
 lemma jacobi01 : ⁅(x 0 : F K 2), ⁅(x 1 : F K 2), ⁅(x 0 : F K 2), (x 1 : F K 2)⁆⁆⁆ =
     ⁅(x 1 : F K 2), ⁅(x 0 : F K 2), ⁅(x 0 : F K 2), (x 1 : F K 2)⁆⁆⁆ := by
   rw [leibniz_lie, lie_self, zero_add]
@@ -223,6 +228,7 @@ variable [CharZero K]
 
 set_option maxHeartbeats 2000000 in
 -- products of two brackets of length four have 64 terms
+/-- Every symmetric matrix is a Gram matrix on `w24`. -/
 lemma surj24 (S : Matrix (Fin 3) (Fin 3) K) (hS : S.IsSymm) :
     ∃ Φ : F K 2 →ₗ[K] F K 2 →ₗ[K] K, IsDegForm 4 Φ ∧
       ∀ i j, Φ (word (w24 i)) (word (w24 j)) = S i j := by
@@ -268,6 +274,7 @@ lemma q0_mul_opA (b : Basis (Fin 3) K (deg K 2 4)) (Φ : F K 2 →ₗ[K] F K 2 �
   rw [det_q0]
   exact isUnit_iff_ne_zero.2 (neg_ne_zero.2 (by norm_num))
 
+/-- The operator of a form is self-adjoint for `q0`. -/
 lemma opA_selfAdjoint (b : Basis (Fin 3) K (deg K 2 4)) {Φ : F K 2 →ₗ[K] F K 2 →ₗ[K] K}
     (h : IsDegForm 4 Φ) : (opA b Φ)ᵀ * q0 = q0 * opA b Φ := by
   have := congrArg Matrix.transpose (q0_mul_opA b Φ)

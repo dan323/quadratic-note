@@ -3,7 +3,10 @@ module
 public import Mathlib
 
 /-!
-Quadratic Lie algebras: orthogonality of the two central series.
+# Quadratic Lie algebras and their central series
+
+For a quadratic Lie algebra, `(C^{k+1})^⊥ = Z_k`. This gives the inequality
+`dim n ≤ dim n/C^m + dim n/C^{m+1}` when `C^{2m} = 0` (`finrank_le_quotients`).
 -/
 
 open LieModule Module
@@ -14,21 +17,22 @@ namespace MaximalQuadratic
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-! ## Part 1: any quadratic Lie algebra -/
-
 section Quadratic
 
 variable {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
 
+/-- `B` is a quadratic structure: symmetric, invariant and nondegenerate. -/
 structure IsQuadratic (B : L →ₗ[K] L →ₗ[K] K) : Prop where
   symm : ∀ x y, B x y = B y x
   invariant : ∀ x y z, B ⁅x, y⁆ z = B x ⁅y, z⁆
   nondegenerate : ∀ x, (∀ y, B x y = 0) → x = 0
 
+/-- `y ∈ Z_{k+1}` exactly when every bracket with `y` lies in `Z_k`. -/
 lemma mem_ucs_succ {k : ℕ} {y : L} :
     y ∈ (⊥ : LieSubmodule K L L).ucs (k + 1) ↔ ∀ z : L, ⁅z, y⁆ ∈ (⊥ : LieSubmodule K L L).ucs k := by
   rw [LieSubmodule.ucs_succ, LieSubmodule.mem_normalizer]
 
+/-- If `C^{a+b+1} = 0` then `C^{a+1} ⊆ Z_b`. -/
 lemma lcs_le_ucs (a b : ℕ) (h : lowerCentralSeries K L L (a + b) = ⊥) :
     lowerCentralSeries K L L a ≤ (⊥ : LieSubmodule K L L).ucs b := by
   induction b generalizing a with

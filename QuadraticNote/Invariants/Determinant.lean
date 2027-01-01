@@ -1,8 +1,10 @@
-import QuadraticNote.Isometry
+import QuadraticNote.MainTheorem.Isometry
 
 /-!
-The action of `GL_d` on the middle degree has determinant `det g ^ e`, where `e d = m w_m`. So the
-Gram determinant of the middle form is an isometry invariant modulo `2e`-th powers.
+# The determinant invariant
+
+`det (rho m g) = (det g)^e` with `e d = m w_m` (`det_rho`). Hence the Gram determinant of the middle
+form modulo `2e`-th powers is an isometry invariant (`det_gram_invariant`).
 -/
 
 open LieModule Module
@@ -22,6 +24,7 @@ local notation "word" => wrd K
 def rho (m : ℕ) (g : Module.End K (Fin d → K)) : Module.End K (deg K d m) :=
   (lin g).toLinearMap.restrict fun _ hu => lin_mem g hu
 
+/-- `rho m g` is the restriction of `lin g`. -/
 lemma rho_apply (g : Module.End K (Fin d → K)) (u : deg K d m) :
     (rho m g u : F K d) = lin g (u : F K d) := rfl
 
@@ -58,6 +61,7 @@ lemma diagMap_apply (D a : Fin d → K) : diagMap D a = fun i => D i * a i := by
   funext i
   simp [diagMap, Matrix.mulVec_diagonal]
 
+/-- A diagonal substitution multiplies a word by the product of its entries. -/
 lemma lin_diag_word (D : Fin d → K) (l : List (Fin d)) :
     lin (diagMap D) (word l) = (l.map D).prod • (word l : F K d) := by
   have gx : ∀ i, lin (diagMap D) (x i) = D i • (x i : F K d) := by
@@ -235,6 +239,7 @@ lemma gram_pull {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι K (deg 
   congr 1
   exact LinearMap.ext fun u => LinearMap.ext fun v => (h u v).symm
 
+/-- An isometry `a` of the middle forms changes the Gram determinant by `(det a)²`. -/
 lemma det_gram_pull {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι K (deg K d m))
     {Φ Ψ : F K d →ₗ[K] F K d →ₗ[K] K} (a : Module.End K (deg K d m))
     (h : ∀ u v : deg K d m, Ψ (a u) (a v) = Φ u v) :

@@ -1,8 +1,11 @@
-import QuadraticNote.DegreeForm
-import QuadraticNote.TraceForm
+import QuadraticNote.MainTheorem.DegreeForm
+import QuadraticNote.MainTheorem.TraceForm
 
 /-!
-The trace form gives a form of degree `2m` nondegenerate in the middle.
+# Existence of a form of degree `2m`
+
+The coefficient of total degree `2m` of the trace form is a form of degree `2m` which is
+nondegenerate in the middle (`exists_degForm`). So the algebras of part (b) exist.
 -/
 
 open LieModule Module
@@ -22,6 +25,7 @@ open Matrix Polynomial
 
 variable {m : ℕ}
 
+/-- The representation `σ` with the degree recorded by a variable `X`. -/
 def ρ : F K d →ₗ⁅K⁆ Matrix (W d m) (W d m) K[X] :=
   FreeLieAlgebra.lift K fun i => (X : K[X]) • (Y K[X] i)
 
@@ -90,12 +94,13 @@ lemma traceForm_of_mem {a b : ℕ} {u v : F K d} (hu : u ∈ deg K d a) (hv : v 
   rw [traceForm_apply, this, mul_comm, coeff_C_mul_X_pow]
   split_ifs <;> first | omega | simp
 
-
+/-- The trace form is of degree `2m`. -/
 lemma isDegForm_traceForm : IsDegForm m (traceForm (K := K) (d := d) (m := m)) where
   symm := traceForm_symm
   invariant := traceForm_invariant
   degree hu hv hab := by rw [traceForm_of_mem hu hv, ite_eq_right hab]
 
+/-- The trace form is nondegenerate in the middle. -/
 lemma midNondeg_traceForm [CharZero K] (hm : 1 ≤ m) :
     MidNondeg m (traceForm (K := K) (d := d) (m := m)) := by
   intro u hu h

@@ -1,8 +1,10 @@
-import QuadraticNote.Determinant
+import QuadraticNote.Invariants.Determinant
 
 /-!
-Invariant forms of degree `2m` from cyclic functionals on words, and the bases of the degree `m`
-part that they certify.
+# Forms from cyclic functionals on words
+
+A function on words which is invariant under rotation and supported on length `2m` gives a form of
+degree `2m` (`isDegForm_cycForm`). These are the explicit forms used in the small cases.
 -/
 
 open LieModule Module MonoidAlgebra
@@ -39,6 +41,7 @@ def cycForm (φ : List (Fin d) → K) : F K d →ₗ[K] F K d →ₗ[K] K :=
 
 lemma cycForm_apply (φ : List (Fin d) → K) (u v : F K d) : cycForm φ u v = tau φ (α u * α v) := rfl
 
+/-- A rotation invariant functional is a trace. -/
 lemma tau_mul_comm (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = φ (b ++ a)) (f g : T K d) :
     tau φ (f * g) = tau φ (g * f) := by
   induction f using MonoidAlgebra.induction_linear with
@@ -52,6 +55,7 @@ lemma tau_mul_comm (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = φ (b
       rw [single_mul_single, single_mul_single, tau_single, tau_single, FreeMonoid.toList_mul,
         FreeMonoid.toList_mul, hφ, mul_comm c]
 
+/-- A rotation invariant function supported on length `2m` gives a form of degree `2m`. -/
 lemma isDegForm_cycForm (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = φ (b ++ a))
     (h0 : ∀ l, l.length ≠ 2 * m → φ l = 0) : IsDegForm m (cycForm φ) where
   symm u v := tau_mul_comm φ hφ _ _
@@ -78,6 +82,7 @@ lemma isDegForm_cycForm (φ : List (Fin d) → K) (hφ : ∀ a b, φ (a ++ b) = 
 /-- The indicator of the rotations of `w`. -/
 def cyc (w l : List (Fin d)) : K := if l.IsRotated w then 1 else 0
 
+/-- The indicator of the rotations of a word is rotation invariant. -/
 lemma cyc_comm (w a b : List (Fin d)) : (cyc w (a ++ b) : K) = cyc w (b ++ a) := by
   unfold cyc
   refine if_congr ?_ rfl rfl

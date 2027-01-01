@@ -1,7 +1,11 @@
-import QuadraticNote.DegreeForm
+import QuadraticNote.MainTheorem.DegreeForm
+import QuadraticNote.FreeLie.Filtration
 
 /-!
-**(d)** `n(Φ)` and `n(Ψ)` are isometric exactly when an element of `GL_d` carries `Ψ` to `Φ`.
+# Part (d): isometry of graded algebras
+
+`n(Φ)` and `n(Ψ)` are isometric exactly when an element of `GL_d` carries `Ψ` to `Φ`
+(`isometric_iff`). In particular their middle forms are then isometric (`middle_isometric`).
 -/
 
 open LieModule Module
@@ -17,75 +21,6 @@ variable {K : Type*} [Field K] {d m : ℕ}
 local notation "x" => gen K
 local notation "word" => wrd K
 
-/-! ### The action of linear maps of the generators -/
-
-/-- The element of degree one with coordinates `a`. -/
-def vec : (Fin d → K) →ₗ[K] F K d := ∑ i : Fin d, (LinearMap.proj i).smulRight (x i)
-
-lemma vec_apply (a : Fin d → K) : vec a = ∑ i, a i • (x i : F K d) := by
-  simp [vec]
-
-lemma vec_single (i : Fin d) : vec (Pi.single i 1) = (x i : F K d) := by
-  rw [vec_apply, Finset.sum_eq_single i]
-  · simp
-  · intro j _ hj
-    simp [Pi.single_eq_of_ne hj]
-  · simp
-
-lemma vec_mem (a : Fin d → K) : vec a ∈ deg K d 1 := by
-  rw [vec_apply]
-  exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (x_mem i)
-
-lemma vec_injective : Function.Injective (vec (K := K) (d := d)) := by
-  rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
-  intro a ha
-  funext j
-  have h := congrArg (fun u => (α (K := K) u).coeff (FreeMonoid.of j)) (LinearMap.mem_ker.1 ha)
-  simp only [vec_apply, map_sum, map_smul, α_x, t, map_zero, MonoidAlgebra.coeff_zero,
-    zero_apply] at h
-  rw [MonoidAlgebra.coeff_sum, sum_apply, Finset.sum_eq_single j] at h
-  · simpa using h
-  · intro i _ hi
-    have : FreeMonoid.of i ≠ FreeMonoid.of j := fun e => hi (FreeMonoid.of_injective e)
-    simp [Finsupp.single_eq_of_ne this.symm]
-  · simp
-
-/-- The endomorphism of the free Lie algebra induced by a linear map of the generators. -/
-def lin (g : (Fin d → K) →ₗ[K] (Fin d → K)) : F K d →ₗ⁅K⁆ F K d :=
-  FreeLieAlgebra.lift K fun i => vec (g (Pi.single i 1))
-
-lemma lin_x (g : (Fin d → K) →ₗ[K] (Fin d → K)) (i : Fin d) :
-    lin g (x i) = vec (g (Pi.single i 1)) := FreeLieAlgebra.lift_of_apply _ _
-
-lemma lin_vec (g : (Fin d → K) →ₗ[K] (Fin d → K)) (a : Fin d → K) :
-    lin g (vec a) = vec (g a) := by
-  have : (lin g).toLinearMap ∘ₗ vec = vec ∘ₗ g := by
-    refine (Pi.basisFun K (Fin d)).ext fun i => ?_
-    simp [vec_single, lin_x]
-  exact LinearMap.congr_fun this a
-
-lemma lin_lin {g g' : (Fin d → K) →ₗ[K] (Fin d → K)} (h : ∀ a, g (g' a) = a) (u : F K d) :
-    lin g (lin g' u) = u := by
-  have : (lin g).comp (lin g') = LieHom.id := FreeLieAlgebra.hom_ext fun i => by
-    change lin g (lin g' (x i)) = x i
-    rw [lin_x, lin_vec, h, vec_single]
-  exact LieHom.congr_fun this u
-
-lemma lin_mem (g : (Fin d → K) →ₗ[K] (Fin d → K)) {k : ℕ} {u : F K d} (hu : u ∈ deg K d k) :
-    lin g u ∈ deg K d k := by
-  have key : ∀ l : List (Fin d), l ≠ [] → lin g (word l) ∈ deg K d l.length := by
-    refine pos_induction (P := fun n u => lin g u ∈ deg K d n)
-      (fun i => by rw [lin_x]; exact vec_mem _) ?_
-    intro i n u _ _ ih
-    rw [LieHom.map_lie, lin_x, Nat.add_comm]
-    exact lie_mem (vec_mem _) ih
-  refine deg_induction (P := fun u => lin g u ∈ deg K d k) (fun l hl => ?_) (by simp)
-    (fun a b ha hb => by rw [map_add]; exact add_mem ha hb)
-    (fun c a ha => by rw [map_smul]; exact Submodule.smul_mem _ c ha) hu
-  rcases eq_or_ne l [] with rfl | h
-  · simp [wrd]
-  · exact hl ▸ key l h
-
 /-- Pulling a form of degree `2m` back along a linear map of the generators. -/
 def pull (g : (Fin d → K) →ₗ[K] (Fin d → K)) (Φ : F K d →ₗ[K] F K d →ₗ[K] K) :
     F K d →ₗ[K] F K d →ₗ[K] K := Φ.compl₁₂ (lin g).toLinearMap (lin g).toLinearMap
@@ -93,6 +28,7 @@ def pull (g : (Fin d → K) →ₗ[K] (Fin d → K)) (Φ : F K d →ₗ[K] F K d
 lemma pull_apply (g : (Fin d → K) →ₗ[K] (Fin d → K)) (Φ : F K d →ₗ[K] F K d →ₗ[K] K)
     (u v : F K d) : pull g Φ u v = Φ (lin g u) (lin g v) := rfl
 
+/-- The pull back of a form of degree `2m` is one again. -/
 lemma IsDegForm.pull {Φ : F K d →ₗ[K] F K d →ₗ[K] K} (h : IsDegForm m Φ)
     (g : (Fin d → K) →ₗ[K] (Fin d → K)) : IsDegForm m (pull g Φ) where
   symm u v := h.symm _ _
@@ -101,57 +37,9 @@ lemma IsDegForm.pull {Φ : F K d →ₗ[K] F K d →ₗ[K] K} (h : IsDegForm m �
     exact h.invariant _ _ _
   degree hu hv hab := h.degree (lin_mem g hu) (lin_mem g hv) hab
 
-/-! ### Terms of higher degree -/
-
-variable (K d) in
-/-- Sums of elements of degrees `≥ a`. -/
-def ge (a : ℕ) : Submodule K (F K d) := ⨆ n, ⨆ (_ : a ≤ n), deg K d n
-
-lemma mem_ge {a n : ℕ} (h : a ≤ n) {u : F K d} (hu : u ∈ deg K d n) : u ∈ ge K d a :=
-  Submodule.mem_iSup_of_mem n (Submodule.mem_iSup_of_mem h hu)
-
-lemma ge_induction {a : ℕ} {P : F K d → Prop} (h0 : P 0) (ha : ∀ u v, P u → P v → P (u + v))
-    (hd : ∀ n, a ≤ n → ∀ u ∈ deg K d n, P u) {u : F K d} (hu : u ∈ ge K d a) : P u := by
-  induction hu using Submodule.iSup_induction' with
-  | mem n u hu =>
-    induction hu using Submodule.iSup_induction' with
-    | mem hn u hu => exact hd n hn u hu
-    | zero => exact h0
-    | add a b _ _ h h' => exact ha a b h h'
-  | zero => exact h0
-  | add a b _ _ h h' => exact ha a b h h'
-
-lemma lie_ge {a b : ℕ} {u v : F K d} (hu : u ∈ ge K d a) (hv : v ∈ ge K d b) :
-    ⁅u, v⁆ ∈ ge K d (a + b) := by
-  refine ge_induction (P := fun u => ⁅u, v⁆ ∈ ge K d (a + b)) (by simp)
-    (fun p q hp hq => by rw [add_lie]; exact add_mem hp hq) (fun n hn u hu => ?_) hu
-  exact ge_induction (P := fun v => ⁅u, v⁆ ∈ ge K d (a + b)) (by simp)
-    (fun p q hp hq => by rw [lie_add]; exact add_mem hp hq)
-    (fun k hk v hv => mem_ge (Nat.add_le_add hn hk) (lie_mem hu hv)) hv
-
-/-- Every element is one of degree one up to terms of degree at least two. -/
-lemma exists_vec (u : F K d) : ∃ a : Fin d → K, u - vec a ∈ ge K d 2 := by
-  refine free_induction (P := fun u => ∃ a : Fin d → K, u - vec a ∈ ge K d 2)
-    ⟨0, by simp⟩ ?_ ?_ u
-  · rintro p q ⟨a, ha⟩ ⟨b, hb⟩
-    exact ⟨a + b, by rw [map_add, add_sub_add_comm]; exact add_mem ha hb⟩
-  · intro n u hu
-    rcases n with _ | _ | n
-    · rw [deg_zero, Submodule.mem_bot] at hu
-      exact ⟨0, by simp [hu]⟩
-    · have : deg K d 1 ≤ LinearMap.range (vec (K := K) (d := d)) := by
-        rw [deg, Submodule.span_le]
-        rintro _ ⟨l, hl, rfl⟩
-        obtain ⟨i, rfl⟩ := List.length_eq_one_iff.1 hl
-        exact ⟨Pi.single i 1, vec_single i⟩
-      obtain ⟨a, rfl⟩ := this hu
-      exact ⟨a, by simp⟩
-    · exact ⟨0, by
-        rw [map_zero, sub_zero]
-        exact mem_ge (Nat.le_add_left 2 n) hu⟩
-
 /-! ### The theorem -/
 
+/-- **(d)** `n(Φ)` and `n(Ψ)` are isometric exactly when some `g ∈ GL_d` carries `Ψ` to `Φ`. -/
 theorem isometric_iff [CharZero K] (hd : 2 ≤ d) (hm : 1 ≤ m)
     {Φ Ψ : F K d →ₗ[K] F K d →ₗ[K] K} (h1 : IsDegForm m Φ) (n1 : MidNondeg m Φ)
     (h2 : IsDegForm m Ψ) :

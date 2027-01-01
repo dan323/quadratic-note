@@ -44,23 +44,63 @@ isometric to any graded one.
 The Lean code proves parts (a) to (d), that the index in (b) is `2m - 1`, and the statements about
 the middle form above, and the results on algebras which are not graded, without `sorry`.
 
+The folders of [`QuadraticNote/`](QuadraticNote) follow the note. Each file starts with a description of
+what it proves.
+
+### The free Lie algebra (`FreeLie/`)
+
+Facts which do not involve any bilinear form.
+
 | File | Contents | Main declarations |
 | --- | --- | --- |
-| [`Quadratic.lean`](QuadraticNote/Quadratic.lean) | Orthogonality of the central series | `IsQuadratic` |
-| [`Grading.lean`](QuadraticNote/Grading.lean) | Grading of the free Lie algebra | `deg` |
-| [`DynkinSpechtWever.lean`](QuadraticNote/DynkinSpechtWever.lean) | Embedding in the tensor algebra | |
-| [`Bound.lean`](QuadraticNote/Bound.lean) | Part (a) | `bound` |
-| [`DegreeForm.lean`](QuadraticNote/DegreeForm.lean) | Part (b), given a form | `attained`, `index_eq` |
-| [`TraceForm.lean`](QuadraticNote/TraceForm.lean), [`Existence.lean`](QuadraticNote/Existence.lean) | Existence of the form | `exists_degForm` |
-| [`AssociatedGraded.lean`](QuadraticNote/AssociatedGraded.lean) | Part (c) | `associated_graded` |
-| [`Isometry.lean`](QuadraticNote/Isometry.lean) | Part (d) | `isometric_iff`, `middle_isometric` |
-| [`Witt.lean`](QuadraticNote/Witt.lean) | Middle form plus hyperbolic planes; reduction to the graded case | `witt_decomposition`, `leading_equivalent` |
-| [`Determinant.lean`](QuadraticNote/Determinant.lean) | The determinant invariant | `det_rho`, `det_gram_invariant` |
-| [`CyclicForm.lean`](QuadraticNote/CyclicForm.lean) | Forms from cyclic functionals on words | `isDegForm_cycForm` |
-| [`SmallCases.lean`](QuadraticNote/SmallCases.lean) | Dimensions 5, 8 and 9 | `classification_two_two`, `classification_two_three`, `classification_three_two` |
-| [`Orthogonal.lean`](QuadraticNote/Orthogonal.lean), [`Thirteen.lean`](QuadraticNote/Thirteen.lean) | Dimension 13 | `classification_two_four`, `jordan_types_occur` |
-| [`NonGraded.lean`](QuadraticNote/NonGraded.lean) | Normal form for non-graded algebras; the obstruction | `normal_form`, `index_three_is_graded`, `exists_not_graded` |
-| [`NonGradedExamples.lean`](QuadraticNote/NonGradedExamples.lean) | Dimension 8 is always graded; dimension 22 is not | `graded_of_two_five`, `exists_not_graded_two_nine` |
+| [`Grading.lean`](QuadraticNote/FreeLie/Grading.lean) | Grading by length of brackets | `deg` |
+| [`Embedding.lean`](QuadraticNote/FreeLie/Embedding.lean) | Embedding in the tensor algebra (Dynkin–Specht–Wever) | `α`, `eq_zero_of_central` |
+| [`Substitution.lean`](QuadraticNote/FreeLie/Substitution.lean) | Linear substitutions of the generators | `lin` |
+| [`Filtration.lean`](QuadraticNote/FreeLie/Filtration.lean) | Terms of degree at least `a` | `ge` |
+| [`Derivation.lean`](QuadraticNote/FreeLie/Derivation.lean) | Derivations with given values on the generators | `exists_derivation` |
+
+### The main theorem (`MainTheorem/`)
+
+Parts (a) to (d).
+
+| File | Contents | Main declarations |
+| --- | --- | --- |
+| [`Orthogonality.lean`](QuadraticNote/MainTheorem/Orthogonality.lean) | Orthogonality of the central series | `IsQuadratic` |
+| [`Bound.lean`](QuadraticNote/MainTheorem/Bound.lean) | Part (a) | `bound` |
+| [`DegreeForm.lean`](QuadraticNote/MainTheorem/DegreeForm.lean) | Part (b), given a form | `attained`, `index_eq` |
+| [`TraceForm.lean`](QuadraticNote/MainTheorem/TraceForm.lean) | Nondegeneracy of a trace form | `middle_nondegenerate` |
+| [`Existence.lean`](QuadraticNote/MainTheorem/Existence.lean) | Existence of the form | `exists_degForm` |
+| [`AssociatedGraded.lean`](QuadraticNote/MainTheorem/AssociatedGraded.lean) | Part (c) | `associated_graded` |
+| [`Isometry.lean`](QuadraticNote/MainTheorem/Isometry.lean) | Part (d) | `isometric_iff`, `middle_isometric` |
+
+### Invariants (`Invariants/`)
+
+What the middle form says about an algebra.
+
+| File | Contents | Main declarations |
+| --- | --- | --- |
+| [`Witt.lean`](QuadraticNote/Invariants/Witt.lean) | Middle form plus hyperbolic planes; reduction to the graded case | `witt_decomposition`, `leading_equivalent` |
+| [`Determinant.lean`](QuadraticNote/Invariants/Determinant.lean) | The determinant invariant | `det_rho`, `det_gram_invariant` |
+
+### Small dimensions (`Classification/`)
+
+Complete classifications.
+
+| File | Contents | Main declarations |
+| --- | --- | --- |
+| [`CyclicForm.lean`](QuadraticNote/Classification/CyclicForm.lean) | Explicit forms from cyclic functionals on words | `isDegForm_cycForm` |
+| [`SmallCases.lean`](QuadraticNote/Classification/SmallCases.lean) | Dimensions 5, 8 and 9 | `classification_two_two`, `classification_two_three`, `classification_three_two` |
+| [`Orthogonal.lean`](QuadraticNote/Classification/Orthogonal.lean) | Orthogonal conjugacy of self-adjoint matrices | `exists_orthogonal_conj` |
+| [`Thirteen.lean`](QuadraticNote/Classification/Thirteen.lean) | Dimension 13 | `classification_two_four`, `jordan_types_occur` |
+
+### Algebras which are not graded (`NonGraded/`)
+
+| File | Contents | Main declarations |
+| --- | --- | --- |
+| [`TopForm.lean`](QuadraticNote/NonGraded/TopForm.lean) | Forms with terms of lower degree | `IsTopForm`, `exists_topForm` |
+| [`NormalForm.lean`](QuadraticNote/NonGraded/NormalForm.lean) | Removing the low degrees | `normal_form`, `index_three_is_graded` |
+| [`Obstruction.lean`](QuadraticNote/NonGraded/Obstruction.lean) | When no graded algebra is isometric | `mem_range_delta`, `exists_not_graded` |
+| [`Examples.lean`](QuadraticNote/NonGraded/Examples.lean) | Dimension 8 is always graded; dimension 22 is not | `graded_of_two_five`, `exists_not_graded_two_nine` |
 
 All declarations are in the namespace `MaximalQuadratic`.
 

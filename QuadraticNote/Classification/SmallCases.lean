@@ -1,9 +1,11 @@
-import QuadraticNote.CyclicForm
+import QuadraticNote.Classification.CyclicForm
 
 /-!
-Complete classification of the graded algebras of dimensions `5`, `8` and `9`, that is, of
-`(d, m) = (2, 2), (2, 3), (3, 2)`: the isometry class of the middle form and its Gram determinant
-modulo `2e`-th powers, `e = 1, 3, 2`.
+# Dimensions 5, 8 and 9
+
+For `(d, m) = (2, 2), (2, 3), (3, 2)` every symmetric form on the degree `m` occurs, and graded
+algebras are classified up to isometry by the middle form and its determinant
+(`classification_two_two`, `classification_two_three`, `classification_three_two`).
 -/
 
 open LieModule Module Matrix
@@ -130,6 +132,7 @@ lemma vec_three (a : Fin 3 → K) : (vec a : F K 3) = a 0 • x 0 + a 1 • x 1 
   rw [vec_apply, Fin.sum_univ_three]
 
 omit [CharZero K] in
+/-- The substitution given by a matrix, on a generator. -/
 lemma lin_gen (G : Matrix (Fin d) (Fin d) K) (i : Fin d) :
     lin (Matrix.toLin' G) (x i) = vec fun j => G j i := by
   rw [lin_x]
@@ -155,6 +158,7 @@ lemma exists_rho_eq {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι K (
 
 /-! ### `d = 2`, `m = 2` -/
 
+/-- A basis word of the degree `2` on two generators. -/
 def w22 : Fin 1 → List (Fin 2) := ![[0, 1]]
 
 lemma w22_length : ∀ i, (w22 i).length = 2 := by decide
@@ -169,6 +173,7 @@ lemma span22 (l : List (Fin 2)) (hl : l.length = 2) :
   · exact h0
   · rw [← lie_skew]; exact neg_mem h0
 
+/-- Every symmetric matrix is a Gram matrix on `w22`. -/
 lemma surj22 (S : Matrix (Fin 1) (Fin 1) K) (_ : S.IsSymm) :
     ∃ Φ : F K 2 →ₗ[K] F K 2 →ₗ[K] K, IsDegForm 2 Φ ∧
       ∀ i j, Φ (word (w22 i)) (word (w22 j)) = S i j := by
@@ -180,6 +185,7 @@ lemma surj22 (S : Matrix (Fin 1) (Fin 1) K) (_ : S.IsSymm) :
   ring
 
 omit [CharZero K] in
+/-- `g` acts on the degree `2`, two generators, by `det g`. -/
 lemma lin22 (G : Matrix (Fin 2) (Fin 2) K) :
     lin (Matrix.toLin' G) (word (w22 0)) = G.det • (word (w22 0) : F K 2) := by
   simp only [w22, Matrix.cons_val_zero, wrd, LieHom.map_lie, lin_gen, vec_two, add_lie, lie_add,
@@ -206,6 +212,7 @@ theorem classification_two_two {Φ Ψ : F K 2 →ₗ[K] F K 2 →ₗ[K] K} (h1 :
 
 /-! ### `d = 2`, `m = 3` -/
 
+/-- Basis words of the degree `3` on two generators. -/
 def w23 : Fin 2 → List (Fin 2) := ![[0, 0, 1], [1, 0, 1]]
 
 lemma w23_length : ∀ i, (w23 i).length = 3 := by decide
@@ -223,6 +230,7 @@ lemma span23 (l : List (Fin 2)) (hl : l.length = 3) :
     simp only [wrd, Fin.zero_eta, Fin.mk_one, lie_self, lie_zero, zero_mem, s, lie_neg,
       neg_mem_iff] <;> assumption
 
+/-- Every symmetric matrix is a Gram matrix on `w23`. -/
 lemma surj23 (S : Matrix (Fin 2) (Fin 2) K) (hS : S.IsSymm) :
     ∃ Φ : F K 2 →ₗ[K] F K 2 →ₗ[K] K, IsDegForm 3 Φ ∧
       ∀ i j, Φ (word (w23 i)) (word (w23 j)) = S i j := by
@@ -236,6 +244,7 @@ lemma surj23 (S : Matrix (Fin 2) (Fin 2) K) (hS : S.IsSymm) :
       h10] <;> ring
 
 omit [CharZero K] in
+/-- `g` acts on the degree `3`, two generators, by `(det g) g`. -/
 lemma lin23 (G : Matrix (Fin 2) (Fin 2) K) (i : Fin 2) :
     lin (Matrix.toLin' G) (word (w23 i)) = ∑ j, (G.det • G) j i • (word (w23 j) : F K 2) := by
   have s : ⁅(x 1 : F K 2), x 0⁆ = -⁅x 0, x 1⁆ := (lie_skew _ _).symm
@@ -266,6 +275,7 @@ theorem classification_two_three {Φ Ψ : F K 2 →ₗ[K] F K 2 →ₗ[K] K} (h1
 
 /-! ### `d = 3`, `m = 2` -/
 
+/-- Basis words of the degree `2` on three generators. -/
 def w32 : Fin 3 → List (Fin 3) := ![[1, 2], [2, 0], [0, 1]]
 
 lemma w32_length : ∀ i, (w32 i).length = 2 := by decide
@@ -286,6 +296,7 @@ lemma span32 (l : List (Fin 3)) (hl : l.length = 2) :
       | assumption
       | (rw [← lie_skew]; exact neg_mem (by assumption))
 
+/-- Every symmetric matrix is a Gram matrix on `w32`. -/
 lemma surj32 (S : Matrix (Fin 3) (Fin 3) K) (hS : S.IsSymm) :
     ∃ Φ : F K 3 →ₗ[K] F K 3 →ₗ[K] K, IsDegForm 2 Φ ∧
       ∀ i j, Φ (word (w32 i)) (word (w32 j)) = S i j := by
@@ -302,6 +313,7 @@ lemma surj32 (S : Matrix (Fin 3) (Fin 3) K) (hS : S.IsSymm) :
       h10, h20, h21] <;> ring
 
 omit [CharZero K] in
+/-- `g` acts on the degree `2`, three generators, by the adjugate. -/
 lemma lin32 (G : Matrix (Fin 3) (Fin 3) K) (i : Fin 3) :
     lin (Matrix.toLin' G) (word (w32 i)) = ∑ j, G.adjugate i j • (word (w32 j) : F K 3) := by
   have s10 : ⁅(x 1 : F K 3), x 0⁆ = -⁅x 0, x 1⁆ := (lie_skew _ _).symm
@@ -357,6 +369,7 @@ theorem all_middle_forms_two_two :
   obtain ⟨b, hb⟩ := exists_basis_of_words (K := K) w22 w22_length span22 surj22
   exact ⟨⟨b, hb⟩, exists_form_of_surj b fun S hS => by simpa only [hb] using surj22 S hS⟩
 
+/-- For `(d, m) = (2, 3)` every symmetric form on the middle degree occurs. -/
 theorem all_middle_forms_two_three :
     (∃ b : Basis (Fin 2) K (deg K 2 3), ∀ i, (b i : F K 2) = word (w23 i)) ∧
       ∀ β : LinearMap.BilinForm K (deg K 2 3), (∀ u v, β u v = β v u) →
@@ -364,6 +377,7 @@ theorem all_middle_forms_two_three :
   obtain ⟨b, hb⟩ := exists_basis_of_words (K := K) w23 w23_length span23 surj23
   exact ⟨⟨b, hb⟩, exists_form_of_surj b fun S hS => by simpa only [hb] using surj23 S hS⟩
 
+/-- For `(d, m) = (3, 2)` every symmetric form on the middle degree occurs. -/
 theorem all_middle_forms_three_two :
     (∃ b : Basis (Fin 3) K (deg K 3 2), ∀ i, (b i : F K 3) = word (w32 i)) ∧
       ∀ β : LinearMap.BilinForm K (deg K 3 2), (∀ u v, β u v = β v u) →

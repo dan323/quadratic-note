@@ -3,7 +3,11 @@ module
 public import Mathlib
 
 /-!
-The grading of the free Lie algebra by bracket length.
+# The grading of the free Lie algebra
+
+`F K d` is the free Lie algebra on `d` generators and `deg K d n` its part of degree `n`, spanned by
+the right normed brackets `wrd K l` of the words `l` of length `n`. `deg_induction` and
+`pos_induction` are the induction principles used throughout.
 -/
 
 open LieModule Module
@@ -14,19 +18,20 @@ namespace MaximalQuadratic
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-! ## Part 2: the grading of the free Lie algebra -/
-
 section Free
 
 variable (K : Type*) [Field K] (d : ℕ)
 
+/-- The free Lie algebra on `d` generators. -/
 abbrev F := FreeLieAlgebra K (Fin d)
 
+/-- The tensor algebra on `d` letters, as the monoid algebra of the free monoid. -/
 abbrev T := MonoidAlgebra K (FreeMonoid (Fin d))
 
 variable {K d}
 
 variable (K) in
+/-- The `i`-th generator of the free Lie algebra. -/
 def gen (i : Fin d) : F K d := FreeLieAlgebra.of K i
 
 local notation "x" => gen K
@@ -47,6 +52,7 @@ lemma word_cons (i : Fin d) {l : List (Fin d)} (hl : l ≠ []) :
   | cons j l => rfl
 
 variable (K d) in
+/-- The part of degree `n`: the span of the brackets of words of length `n`. -/
 def deg (n : ℕ) : Submodule K (F K d) :=
   Submodule.span K (word '' {l : List (Fin d) | l.length = n})
 
@@ -98,6 +104,7 @@ lemma lie_x_mem {n : ℕ} (i : Fin d) {u : F K d} (hu : u ∈ deg K d n) :
 
 lemma x_mem (i : Fin d) : (x i : F K d) ∈ deg K d 1 := word_mem [i]
 
+/-- The bracket adds degrees. -/
 lemma lie_mem {a b : ℕ} {u v : F K d} (hu : u ∈ deg K d a) (hv : v ∈ deg K d b) :
     ⁅u, v⁆ ∈ deg K d (a + b) := by
   have key : ∀ l : List (Fin d), l ≠ [] → ∀ b, ∀ v ∈ deg K d b,
@@ -137,6 +144,7 @@ lemma lie_iSup {u v : F K d} (hu : u ∈ ⨆ n, deg K d n) (hv : v ∈ ⨆ n, de
   | zero => rw [zero_lie]; exact zero_mem _
   | add p q _ _ hp hq => rw [add_lie]; exact add_mem hp hq
 
+/-- The degrees span the free Lie algebra. -/
 lemma iSup_deg : ⨆ n, deg K d n = ⊤ := by
   let S : LieSubalgebra K (F K d) :=
     { toSubmodule := ⨆ n, deg K d n
@@ -144,6 +152,14 @@ lemma iSup_deg : ⨆ n, deg K d n = ⊤ := by
   refine eq_top_iff.2 fun u _ => mem_of_generators S (fun i => ?_) u
   exact Submodule.mem_iSup_of_mem 1 (x_mem i)
 
+/-- A property closed under sums that holds on every degree holds everywhere. -/
+lemma free_induction {P : F K d → Prop} (h0 : P 0) (ha : ∀ a b, P a → P b → P (a + b))
+    (hd : ∀ n, ∀ u ∈ deg K d n, P u) (u : F K d) : P u := by
+  have hu : u ∈ ⨆ n, deg K d n := by rw [iSup_deg]; trivial
+  induction hu using Submodule.iSup_induction' with
+  | mem n u hu => exact hd n u hu
+  | zero => exact h0
+  | add a b _ _ h h' => exact ha a b h h'
 
 end Free
 

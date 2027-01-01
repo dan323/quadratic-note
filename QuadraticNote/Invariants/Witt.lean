@@ -1,9 +1,12 @@
-import QuadraticNote.AssociatedGraded
-import QuadraticNote.Isometry
+import QuadraticNote.MainTheorem.AssociatedGraded
+import QuadraticNote.MainTheorem.Isometry
 
 /-!
-A quadratic algebra of maximal dimension is, as a quadratic space, its middle form plus hyperbolic
-planes; and the leading part of its form is an isometry invariant.
+# The underlying quadratic space
+
+A quadratic algebra of maximal dimension, graded or not, is the orthogonal sum of its middle form
+and hyperbolic planes (`witt_decomposition`), and the middle form is that of a graded algebra
+(`leading_equivalent`).
 -/
 
 open LieModule Module
