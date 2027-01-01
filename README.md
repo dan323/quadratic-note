@@ -32,10 +32,17 @@ The middle form `β` (the restriction to `F_m`) also gives isometry invariants:
 
 No claim of novelty is made. See "Relation to earlier work" in the [note](note.pdf).
 
+## Algebras which are not graded
+
+Every algebra of maximal dimension is isometric to one whose form on the free algebra has no terms
+of degree `m + 1` or less. Consequently all of them are graded when `t = 3`, and when `d = 2`,
+`t = 5`. This fails in general: for `d = 2`, `t = 9` there is one of dimension 22 which is not
+isometric to any graded one.
+
 ## What is formalised
 
 The Lean code proves parts (a) to (d), that the index in (b) is `2m - 1`, and the statements about
-the middle form above, without `sorry`.
+the middle form above, and the results on algebras which are not graded, without `sorry`.
 
 | File | Contents | Main declarations |
 | --- | --- | --- |
@@ -52,6 +59,8 @@ the middle form above, without `sorry`.
 | [`CyclicForm.lean`](QuadraticNote/CyclicForm.lean) | Forms from cyclic functionals on words | `isDegForm_cycForm` |
 | [`SmallCases.lean`](QuadraticNote/SmallCases.lean) | Dimensions 5, 8 and 9 | `classification_two_two`, `classification_two_three`, `classification_three_two` |
 | [`Orthogonal.lean`](QuadraticNote/Orthogonal.lean), [`Thirteen.lean`](QuadraticNote/Thirteen.lean) | Dimension 13 | `classification_two_four`, `jordan_types_occur` |
+| [`NonGraded.lean`](QuadraticNote/NonGraded.lean) | Normal form for non-graded algebras; the obstruction | `normal_form`, `index_three_is_graded`, `exists_not_graded` |
+| [`NonGradedExamples.lean`](QuadraticNote/NonGradedExamples.lean) | Dimension 8 is always graded; dimension 22 is not | `graded_of_two_five`, `exists_not_graded_two_nine` |
 
 All declarations are in the namespace `MaximalQuadratic`.
 

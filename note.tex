@@ -195,6 +195,72 @@ are self-adjoint and have types $\mathrm{diag}(a,b,c)$, $J_2(a)\oplus(b)$ and $J
 So the classes are: $\mathrm{diag}(1,a,b)$, up to permuting the eigenvalues and rescaling, with two
 parameters; $J_2(a)\oplus(b)$, determined by $a/b$; and a single class $J_3$.
 
+\section{Algebras which are not graded}\label{nongraded}
+For $(\n,B)$ of dimension $D$ and $\pi:F\to\n$ as above, the form $\Phi(u,v)=B(\pi u,\pi v)$ on $F$
+is symmetric, invariant, vanishes on $F_a\times F_b$ for $a+b>2m$, and is nondegenerate on $F_m$;
+and $\n\cong\n(\Phi)$ isometrically. Write $\Phi=\sum_{k\le 2m}\Phi_k$ by total degree. Every
+$\Phi_k$ is invariant. This is the object of Theorem 4.2 of Benito, de-la-Concepci\'on and Laliena.
+
+\begin{theorem}\label{normal}
+$(\n,B)$ is isometric to some $\n(\Phi')$ with $\Phi'_{2m}=\Phi_{2m}$ and $\Phi'_k=0$ for all
+$k\le m+1$.
+\end{theorem}
+\begin{proof}
+Remove the degrees $k=m+1,m,\dots,2$ one at a time. Suppose $\Phi_j=0$ for $k<j\le m+1$, and put
+$s=2m-k\ge1$. As $k-1\le m$, by Lemma~\ref{mid} the form $\Phi_{2m}$ pairs $F_{s+1}$ onto
+$F_{k-1}^*$, so there are $y_i\in F_{s+1}$ with $\Phi_{2m}(y_i,w)=\frac1k\Phi_k(x_i,w)$ for
+$w\in F_{k-1}$, where $x_i$ are the generators. Let $\theta$ be the endomorphism of $F$ with
+$\theta x_i=x_i-y_i$, and write $\theta u=u-e(u)+(\text{degrees}>a+s)$ for $u\in F_a$, with
+$e(u)\in F_{a+s}$. By induction on $a$, using only invariance,
+\[
+  \Phi_{2m}(e(u),w)=\tfrac ak\,\Phi_k(u,w)\qquad(u\in F_a,\ w\in F_{k-a}).
+\]
+Hence for $u\in F_a$, $v\in F_b$ with $a+b=k$ the term of degree $k$ of $\Phi(\theta u,\theta v)$ is
+$\Phi_k(u,v)-\Phi_{2m}(e(u),v)-\Phi_{2m}(u,e(v))=(1-\frac ak-\frac bk)\Phi_k(u,v)=0$, and the terms
+of degree $>k$ are unchanged. Finally $\theta$ is surjective modulo $\rad\Phi$, since it is the
+identity up to higher degrees and $F_{\ge 2m}\subseteq\rad\Phi$; so pulling $\Phi$ back along
+$\theta$ does not change the isometry class.
+\end{proof}
+
+\begin{theorem}\label{three}
+Every algebra of dimension $D$ is isometric to a graded one if $t=3$, for every $d$, and if
+$(d,t)=(2,5)$. Hence Theorem~\ref{complete} classifies \emph{all} algebras of dimension $D$.
+\end{theorem}
+\begin{proof}
+For $m=2$ nothing is left below degree $4$ in Theorem~\ref{normal}. For $(d,m)=(2,3)$ only $\Phi_5$
+is left, and there is no invariant form of degree $5$ on two generators: it is determined by its
+values $\Phi_5(z,[x,z])$ with $z=[x_1,x_2]$ and $x$ a generator, and
+$\Phi_5(z,[x,z])=\Phi_5([z,x],z)=-\Phi_5(z,[x,z])$.
+\end{proof}
+
+For a derivation $\Delta$ of $F$ raising the degree by one, let
+$\delta\Delta(u,v)=\Phi_{2m}(\Delta u,v)+\Phi_{2m}(u,\Delta v)$, an invariant form of degree $2m-1$.
+
+\begin{theorem}\label{obstruction}
+Let $T$ be of degree $2m$, nondegenerate on $F_m$, and $\psi$ invariant of degree $2m-1$. If
+$\n(T+\psi)$ is isometric to a graded algebra, then $\psi=\delta\Delta$ for some $\Delta$.
+Consequently, if $N_{2m-1}>d\,w_2$, some algebras of dimension $D$ are not isometric to any graded
+one.
+\end{theorem}
+\begin{proof}
+Let $\Theta:F\to F$ lift the generators through an isometry $\n(\Psi)\to\n(T+\psi)$ with $\Psi$
+graded. Its linear part is an invertible $g\in\GL(V)$; replacing $\Theta$ by $\Theta\circ g^{-1}$ we
+may take $g=1$. Then $\Theta u=u+\Delta u+(\text{degrees}\ge a+2)$ for $u\in F_a$, where $\Delta$ is
+the derivation given by the quadratic part of $\Theta$ on the generators. The term of degree $2m-1$
+of $(T+\psi)(\Theta u,\Theta v)=\Psi(g^{-1}u,g^{-1}v)$ reads $\psi(u,v)+\delta\Delta(u,v)=0$. The
+space of the $\delta\Delta$ has dimension at most $d\,w_2$.
+\end{proof}
+
+For $(d,t)=(2,9)$ one has $N_9=4>2=d\,w_2$: \emph{there is a quadratic Lie algebra of dimension
+$22$, with two generators and index $9$, which is not isometric to any graded one.} The words
+$000001011$, $000010111$, $000101111$ give three independent forms of degree $9$
+($(u,v)\mapsto$ the sum of the coefficients, in the tensor $uv$, of the rotations of the word), so this does not
+depend on~\eqref{count}. For $(d,t)=(3,7)$, $N_7=36>9$.
+
+So the bound $m+1$ of Theorem~\ref{normal} cannot be raised in general, although it is not always
+the best possible: for $d=2$, $t=7$ there are no forms of degree $7$, and the theorem leaves degree
+$6$ undecided.
+
 \section{Consequences}\label{cons}
 Over an algebraically closed field, the isometry classes in (d) depend on at least $N_m-d^2$
 parameters. For fixed $d$ and $m\to\infty$,
@@ -229,6 +295,12 @@ could carry several invariant forms.
   given by the symmetric matrix $A_2$ up to $B_2=(\det P)^2P^tA_2P$. Here $A_2$ plays the role of the
   middle form (compare $\rho_3(g)=(\det g)\,g$ above), and the lower-degree terms drop out. Part (d) extends this description, for graded
   algebras of maximal dimension, to every odd index.
+\item Their Theorems 5.2(i) and 5.5 also show that the lower-degree terms drop out for $(2,3)$ and
+  $(3,3)$. Theorem~\ref{three} recovers the three cases from one argument, and gives $t=3$ for all
+  $d$.
+\item The commutative analogue of Theorem~\ref{normal} is the study of when compressed Gorenstein
+  local algebras are isomorphic to their associated graded algebras (Elias and Rossi). This
+  comparison is from memory. \emph{To check} against their papers.
 \item Families with parameters are not new in themselves: in index $2$ the classification is that
   of trivectors (\url{https://arxiv.org/abs/1803.00934}), which have moduli once $d\ge9$.
 \item The commutative analogue of (a) and (b) is Iarrobino's theory of compressed Gorenstein
@@ -249,7 +321,7 @@ $\det\rho_m(g)=(\det g)^e$ for random $g$.
 \section{Formalisation}
 The Lake project next to this note (\texttt{QuadraticNote/}) proves, in Lean 4 with Mathlib and
 without \texttt{sorry}, parts (a)--(d) of Theorem~3, that the index in (b) is $2m-1$, and the results
-of Section~4.
+of Sections~4 and~\ref{nongraded}.
 \begin{center}
 \begin{tabular}{ll}
 \toprule
@@ -266,6 +338,8 @@ of Section~4.
 \texttt{CyclicForm.lean} & forms from cyclic functionals on words\\
 \texttt{SmallCases.lean} & Theorem~\ref{complete}\\
 \texttt{Orthogonal.lean}, \texttt{Thirteen.lean} & Theorem~\ref{thirteen}\\
+\texttt{NonGraded.lean} & Theorems~\ref{normal}, \ref{obstruction}; Theorem~\ref{three}, $t=3$\\
+\texttt{NonGradedExamples.lean} & $(2,5)$ in Theorem~\ref{three}; the $(2,9)$ example\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -277,7 +351,8 @@ it is proved that every symmetric form on $F_m$ occurs; the rescaling which then
 $(W,\delta)$ is not written out. Theorem~\ref{thirteen} is stated as: $\n(\Phi)$ and $\n(\Psi)$ are
 isometric exactly when $A_\Psi$ is similar to a nonzero multiple of $A_\Phi$; together with the
 three families of matrices above this gives the correspondence, the Jordan normal form itself not
-being invoked. Finally $w_i$ is the dimension of the degree-$i$ part of the free Lie algebra. Not
+being invoked. In Section~\ref{nongraded} the consequence of Theorem~\ref{obstruction} is stated for any space of
+invariant forms of degree $2m-1$ and dimension $>d\dim F_2$. Finally $w_i$ is the dimension of the degree-$i$ part of the free Lie algebra. Not
 formalised: the Witt formula for $w_i$, and \eqref{count}, hence the dimension $N_m$ and the
 parameter counts of Section~\ref{cons}; and the remarks after the theorems of Section~4 on Witt
 cancellation, signatures and the number of classes over particular fields.
