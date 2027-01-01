@@ -14,3 +14,4 @@ import QuadraticNote.NonGraded.NormalForm
 import QuadraticNote.NonGraded.Obstruction
 import QuadraticNote.NonGraded.Examples
 import QuadraticNote.NonGraded.Thirteen
+import QuadraticNote.NonGraded.Moduli

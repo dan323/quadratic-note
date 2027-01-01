@@ -104,6 +104,21 @@ lemma approx_derivation {θ : F K d →ₗ⁅K⁆ F K d} {D : LieDerivation K (F
     rw [map_smul, map_smul, ← smul_sub, ← smul_sub]
     exact Submodule.smul_mem _ c hp
 
+/-- A substitution which is the identity in degree one moves the degree `a` by higher terms. -/
+lemma sub_self_mem_ge {θ : F K d →ₗ⁅K⁆ F K d} (h : ∀ i, θ (x i) - x i ∈ ge K d 2) {a : ℕ}
+    {u : F K d} (hu : u ∈ deg K d a) : θ u - u ∈ ge K d (a + 1) := by
+  choose y ymem yz using fun i => ge_split (h i)
+  obtain ⟨D, Dx⟩ := exists_derivation y
+  have hD : ∀ i, D (x i) ∈ deg K d (1 + 1) := fun i => by
+    rw [Dx]
+    exact ymem i
+  have hθ : ∀ i, θ (x i) - x i - D (x i) ∈ ge K d (1 + 2) := fun i => by
+    rw [Dx]
+    exact yz i
+  have := add_mem (ge_anti (show a + 1 ≤ a + 1 + 1 by omega)
+    (approx_derivation le_rfl hD hθ hu)) (mem_ge le_rfl (derivation_degree hD hu))
+  rwa [sub_add_cancel] at this
+
 /-- The effect of such a `θ` on a top form in the degrees `≥ 2m - s`. -/
 lemma top_apply_derivation {Φ : F K d →ₗ[K] F K d →ₗ[K] K} (h : IsTopForm m Φ)
     {θ : F K d →ₗ⁅K⁆ F K d} {D : LieDerivation K (F K d) (F K d)} {s : ℕ} (hs : 1 ≤ s)
@@ -647,50 +662,32 @@ lemma exp_approx [CharZero K] {h : F K d} (hh : h ∈ deg K d 1) {E : F K d →�
       simp only [lie_smul]
       module]
 
-/-- If `2 G + τ q0` is singular, some algebra with this middle form is not graded. -/
-theorem exists_not_graded_of_det_N4_eq_zero [CharZero K] {T : F K 2 →ₗ[K] F K 2 →ₗ[K] K}
-    (hT : IsDegForm 4 T) (hn : MidNondeg 4 T) (hdet : (N4 T).det = 0) :
-    ∃ ψ : F K 2 →ₗ[K] F K 2 →ₗ[K] K, IsDegForm 3 ψ ∧
-      ∃ hΦ : IsTopForm 4 (T + ψ), MidNondeg 4 (T + ψ) ∧
-        ∀ (Ψ : F K 2 →ₗ[K] F K 2 →ₗ[K] K) (hΨ : IsDegForm 4 Ψ),
-          ¬ Isometric hΨ.isInv hΦ.toIsInv := by
-  -- a value not attained by `2 G + τ q0`
-  have : ∃ s : Fin 3 → K, ∀ v, N4 T *ᵥ v ≠ s := by
-    by_contra hc
-    push Not at hc
-    have sur : Function.Surjective (N4 T).mulVec := hc
-    exact (Matrix.mulVec_surjective_iff_isUnit.1 sur |> (Matrix.isUnit_iff_isUnit_det _).1).ne_zero
-      hdet
-  obtain ⟨s, hs⟩ := this
-  obtain ⟨ψ, hψ, vals⟩ := surj23 (K := K) !![s 0, s 1; s 1, s 2]
-    (Matrix.IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl)
-  have ψu : ∀ i j : Fin 2, ψ (u3 K i) (u3 K j) = !![s 0, s 1; s 1, s 2] i j := by
-    intro i j
-    have e : ∀ i, (word (w23 i) : F K 2) = u3 K i := fun i => match i with
-      | 0 => rfl
-      | 1 => rfl
-    rw [← e, ← e]
-    exact vals i j
-  have top : IsTopForm 4 (T + ψ) :=
-    { symm := fun u v => by simp only [LinearMap.add_apply, hT.symm u v, hψ.symm u v]
-      invariant := fun u v w => by
-        simp only [LinearMap.add_apply, hT.invariant u v w, hψ.invariant u v w]
-      bounded := fun hu hv hab => by
-        simp only [LinearMap.add_apply, hT.degree hu hv (by omega), hψ.degree hu hv (by omega),
-          add_zero] }
-  have nd : MidNondeg 4 (T + ψ) := by
-    intro u hu h0
-    refine hn u hu fun v hv => ?_
-    have := h0 v hv
-    rwa [LinearMap.add_apply, LinearMap.add_apply, hψ.degree hu hv (by omega), add_zero] at this
-  refine ⟨ψ, hψ, top, nd, fun Ψ hΨ iso => ?_⟩
-  -- an endomorphism which is the identity in degree one
-  obtain ⟨Θ, Θx, Θdeg⟩ := exists_unipotent_lift le_rfl (by omega : 2 ≤ 4) top nd hΨ iso
-  set P := pullL Θ (T + ψ) with hP
-  have hPd : IsDegForm 4 P :=
-    { symm := (top.toIsInv.pullL Θ).symm
-      invariant := (top.toIsInv.pullL Θ).invariant
-      degree := fun hu hv hab => Θdeg _ _ hab _ hu _ hv }
+/-- A form of degree `8` plus one of degree `6` is a top form. -/
+lemma isTopForm_add_six {T ψ : F K 2 →ₗ[K] F K 2 →ₗ[K] K} (hT : IsDegForm 4 T)
+    (hψ : IsDegForm 3 ψ) : IsTopForm 4 (T + ψ) where
+  symm u v := by simp only [LinearMap.add_apply, hT.symm u v, hψ.symm u v]
+  invariant u v w := by
+    simp only [LinearMap.add_apply, hT.invariant u v w, hψ.invariant u v w]
+  bounded hu hv hab := by
+    simp only [LinearMap.add_apply, hT.degree hu hv (by omega), hψ.degree hu hv (by omega),
+      add_zero]
+
+lemma midNondeg_add_six {T ψ : F K 2 →ₗ[K] F K 2 →ₗ[K] K} (hn : MidNondeg 4 T)
+    (hψ : IsDegForm 3 ψ) : MidNondeg 4 (T + ψ) := by
+  intro u hu h0
+  refine hn u hu fun v hv => ?_
+  have := h0 v hv
+  rwa [LinearMap.add_apply, LinearMap.add_apply, hψ.degree hu hv (by omega), add_zero] at this
+
+/-- A substitution which is the identity in degree one can be composed with `exp (-ad h)` so that
+its part raising degrees by one vanishes as well. -/
+lemma exists_exp_normalisation [CharZero K] {Θ : F K 2 →ₗ⁅K⁆ F K 2}
+    (Θx : ∀ i, Θ (x i) - x i ∈ ge K 2 2) :
+    ∃ (h : F K 2) (E : F K 2 →ₗ⁅K⁆ F K 2) (D : LieDerivation K (F K 2) (F K 2)),
+      h ∈ deg K 2 1 ∧
+      (∀ i, E (x i) = x i - ⁅h, x i⁆ + (2⁻¹ : K) • ⁅h, ⁅h, x i⁆⁆) ∧
+      (∀ i, D (x i) ∈ deg K 2 (1 + 2)) ∧
+      ∀ i, (Θ.comp E) (x i) - x i - D (x i) ∈ ge K 2 (2 + 2) := by
   -- its quadratic part is inner
   choose y ymem yz using fun i => ge_split (Θx i)
   have line : ∀ i, ∃ c : K, c • z2 K = y i := fun i =>
@@ -778,54 +775,104 @@ theorem exists_not_graded_of_det_N4_eq_zero [CharZero K] {T : F K 2 →ₗ[K] F 
       module
     rw [total]
     exact add_mem (sub_mem (y3z i) gp) (Submodule.smul_mem _ _ gq)
+  exact ⟨h, E, D, h1, Ex, Dmem, Θ'x⟩
+
+/-- Composing with `exp (-ad h)` does not change the part of degree `6` of a form whose terms of
+degrees `7` and `8` are zero and invariant: here `P` has degrees `6` and `8`. -/
+lemma exp_degree_six [CharZero K] {T ψ : F K 2 →ₗ[K] F K 2 →ₗ[K] K} (hT : IsDegForm 4 T)
+    (hψ : IsDegForm 3 ψ) {h : F K 2} (h1 : h ∈ deg K 2 1) {E : F K 2 →ₗ⁅K⁆ F K 2}
+    (Ex : ∀ i, E (x i) = x i - ⁅h, x i⁆ + (2⁻¹ : K) • ⁅h, ⁅h, x i⁆⁆) {a b : ℕ} (hab : a + b = 6)
+    {u v : F K 2} (hu : u ∈ deg K 2 a) (hv : v ∈ deg K 2 b) : (T + ψ) (E u) (E v) = ψ u v := by
+  set ru := E u - u + ⁅h, u⁆ - (2⁻¹ : K) • ⁅h, ⁅h, u⁆⁆ with hru
+  set rv := E v - v + ⁅h, v⁆ - (2⁻¹ : K) • ⁅h, ⁅h, v⁆⁆ with hrv
+  have Eu : E u = u - ⁅h, u⁆ + (2⁻¹ : K) • ⁅h, ⁅h, u⁆⁆ + ru := by rw [hru]; abel
+  have Ev : E v = v - ⁅h, v⁆ + (2⁻¹ : K) • ⁅h, ⁅h, v⁆⁆ + rv := by rw [hrv]; abel
+  have gru : ru ∈ ge K 2 (a + 3) := exp_approx h1 Ex hu
+  have grv : rv ∈ ge K 2 (b + 3) := exp_approx h1 Ex hv
+  have hu1 : ⁅h, u⁆ ∈ deg K 2 (1 + a) := lie_mem h1 hu
+  have hv1 : ⁅h, v⁆ ∈ deg K 2 (1 + b) := lie_mem h1 hv
+  have hu2 : ⁅h, ⁅h, u⁆⁆ ∈ deg K 2 (1 + (1 + a)) := lie_mem h1 hu1
+  have hv2 : ⁅h, ⁅h, v⁆⁆ ∈ deg K 2 (1 + (1 + b)) := lie_mem h1 hv1
+  have gu : u ∈ ge K 2 a := mem_ge le_rfl hu
+  have gv : v ∈ ge K 2 b := mem_ge le_rfl hv
+  have gu1 : ⁅h, u⁆ ∈ ge K 2 (1 + a) := mem_ge le_rfl hu1
+  have gv1 : ⁅h, v⁆ ∈ ge K 2 (1 + b) := mem_ge le_rfl hv1
+  have gu2 : ⁅h, ⁅h, u⁆⁆ ∈ ge K 2 (1 + (1 + a)) := mem_ge le_rfl hu2
+  have gv2 : ⁅h, ⁅h, v⁆⁆ ∈ ge K 2 (1 + (1 + b)) := mem_ge le_rfl hv2
+  have top := isTopForm_add_six hT hψ
+  have a1 : (T + ψ) u v = ψ u v := by
+    rw [LinearMap.add_apply, LinearMap.add_apply, hT.degree hu hv (by omega), zero_add]
+  have odd : ∀ p q : F K 2, ∀ c e, p ∈ deg K 2 c → q ∈ deg K 2 e → c + e = 7 →
+      (T + ψ) p q = 0 := fun p q c e hp hq h7 => by
+    rw [LinearMap.add_apply, LinearMap.add_apply, hT.degree hp hq (by omega),
+      hψ.degree hp hq (by omega), add_zero]
+  have a2 := odd _ _ _ _ hu hv1 (by omega)
+  have a3 := odd _ _ _ _ hu1 hv (by omega)
+  have b1 := top.eq_zero_ge (by omega) gu grv
+  have b2 := top.eq_zero_ge (by omega) gru gv
+  have b3 := top.eq_zero_ge (by omega) gu1 gv2
+  have b4 := top.eq_zero_ge (by omega) gu2 gv1
+  have b5 := top.eq_zero_ge (by omega) gu2 gv2
+  have b6 := top.eq_zero_ge (by omega) gu1 grv
+  have b7 := top.eq_zero_ge (by omega) gu2 grv
+  have b8 := top.eq_zero_ge (by omega) gru gv1
+  have b9 := top.eq_zero_ge (by omega) gru gv2
+  have b10 := top.eq_zero_ge (by omega) gru grv
+  have move : ∀ p q : F K 2, (T + ψ) ⁅h, p⁆ q = -(T + ψ) p ⁅h, q⁆ := fun p q => by
+    rw [← lie_skew, map_neg, LinearMap.neg_apply, top.invariant]
+  have m1 : (T + ψ) ⁅h, u⁆ ⁅h, v⁆ = -(T + ψ) u ⁅h, ⁅h, v⁆⁆ := move _ _
+  have m2 : (T + ψ) ⁅h, ⁅h, u⁆⁆ v = (T + ψ) u ⁅h, ⁅h, v⁆⁆ := by rw [move, move, neg_neg]
+  generalize hP : T + ψ = P at *
+  rw [Eu, Ev]
+  simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply,
+    LinearMap.smul_apply, smul_eq_mul, a1, a2, a3, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, m1, m2]
+  ring
+
+/-- If `2 G + τ q0` is singular, some algebra with this middle form is not graded. -/
+theorem exists_not_graded_of_det_N4_eq_zero [CharZero K] {T : F K 2 →ₗ[K] F K 2 →ₗ[K] K}
+    (hT : IsDegForm 4 T) (hn : MidNondeg 4 T) (hdet : (N4 T).det = 0) :
+    ∃ ψ : F K 2 →ₗ[K] F K 2 →ₗ[K] K, IsDegForm 3 ψ ∧
+      ∃ hΦ : IsTopForm 4 (T + ψ), MidNondeg 4 (T + ψ) ∧
+        ∀ (Ψ : F K 2 →ₗ[K] F K 2 →ₗ[K] K) (hΨ : IsDegForm 4 Ψ),
+          ¬ Isometric hΨ.isInv hΦ.toIsInv := by
+  -- a value not attained by `2 G + τ q0`
+  have : ∃ s : Fin 3 → K, ∀ v, N4 T *ᵥ v ≠ s := by
+    by_contra hc
+    push Not at hc
+    have sur : Function.Surjective (N4 T).mulVec := hc
+    exact (Matrix.mulVec_surjective_iff_isUnit.1 sur |> (Matrix.isUnit_iff_isUnit_det _).1).ne_zero
+      hdet
+  obtain ⟨s, hs⟩ := this
+  obtain ⟨ψ, hψ, vals⟩ := surj23 (K := K) !![s 0, s 1; s 1, s 2]
+    (Matrix.IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl)
+  have ψu : ∀ i j : Fin 2, ψ (u3 K i) (u3 K j) = !![s 0, s 1; s 1, s 2] i j := by
+    intro i j
+    have e : ∀ i, (word (w23 i) : F K 2) = u3 K i := fun i => match i with
+      | 0 => rfl
+      | 1 => rfl
+    rw [← e, ← e]
+    exact vals i j
+  have top := isTopForm_add_six hT hψ
+  have nd := midNondeg_add_six hn hψ
+  refine ⟨ψ, hψ, top, nd, fun Ψ hΨ iso => ?_⟩
+  -- an endomorphism which is the identity in degree one
+  obtain ⟨Θ, Θx, Θdeg⟩ := exists_unipotent_lift le_rfl (by omega : 2 ≤ 4) top nd hΨ iso
+  set P := pullL Θ (T + ψ) with hP
+  have hPd : IsDegForm 4 P :=
+    { symm := (top.toIsInv.pullL Θ).symm
+      invariant := (top.toIsInv.pullL Θ).invariant
+      degree := fun hu hv hab => Θdeg _ _ hab _ hu _ hv }
+  obtain ⟨h, E, D, h1, Ex, Dmem, Θ'x⟩ := exists_exp_normalisation Θx
   -- the part of degree `6`
   have six : ∀ a b, a + b = 6 → ∀ u ∈ deg K 2 a, ∀ v ∈ deg K 2 b,
       (T + ψ) u v + ((T + ψ) (D u) v + (T + ψ) u (D v)) = 0 := by
     intro a b hab u hu v hv
     rw [← top_apply_derivation top (by omega : 1 ≤ 2) Dmem Θ'x (by omega) hu hv]
-    change P (E u) (E v) = 0
-    set ru := E u - u + ⁅h, u⁆ - (2⁻¹ : K) • ⁅h, ⁅h, u⁆⁆ with hru
-    set rv := E v - v + ⁅h, v⁆ - (2⁻¹ : K) • ⁅h, ⁅h, v⁆⁆ with hrv
-    have Eu : E u = u - ⁅h, u⁆ + (2⁻¹ : K) • ⁅h, ⁅h, u⁆⁆ + ru := by rw [hru]; abel
-    have Ev : E v = v - ⁅h, v⁆ + (2⁻¹ : K) • ⁅h, ⁅h, v⁆⁆ + rv := by rw [hrv]; abel
-    have gru : ru ∈ ge K 2 (a + 3) := exp_approx h1 Ex hu
-    have grv : rv ∈ ge K 2 (b + 3) := exp_approx h1 Ex hv
-    have topP : IsTopForm 4 P :=
-      { symm := hPd.symm
-        invariant := hPd.invariant
-        bounded := fun hu hv hab => hPd.degree hu hv (by omega) }
-    have hu1 : ⁅h, u⁆ ∈ deg K 2 (1 + a) := lie_mem h1 hu
-    have hv1 : ⁅h, v⁆ ∈ deg K 2 (1 + b) := lie_mem h1 hv
-    have hu2 : ⁅h, ⁅h, u⁆⁆ ∈ deg K 2 (1 + (1 + a)) := lie_mem h1 hu1
-    have hv2 : ⁅h, ⁅h, v⁆⁆ ∈ deg K 2 (1 + (1 + b)) := lie_mem h1 hv1
-    have gu : u ∈ ge K 2 a := mem_ge le_rfl hu
-    have gv : v ∈ ge K 2 b := mem_ge le_rfl hv
-    have gu1 : ⁅h, u⁆ ∈ ge K 2 (1 + a) := mem_ge le_rfl hu1
-    have gv1 : ⁅h, v⁆ ∈ ge K 2 (1 + b) := mem_ge le_rfl hv1
-    have gu2 : ⁅h, ⁅h, u⁆⁆ ∈ ge K 2 (1 + (1 + a)) := mem_ge le_rfl hu2
-    have gv2 : ⁅h, ⁅h, v⁆⁆ ∈ ge K 2 (1 + (1 + b)) := mem_ge le_rfl hv2
-    have a1 : P u v = 0 := hPd.degree hu hv (by omega)
-    have a2 : P u ⁅h, v⁆ = 0 := hPd.degree hu hv1 (by omega)
-    have a3 : P ⁅h, u⁆ v = 0 := hPd.degree hu1 hv (by omega)
-    have b1 := topP.eq_zero_ge (by omega) gu grv
-    have b2 := topP.eq_zero_ge (by omega) gru gv
-    have b3 := topP.eq_zero_ge (by omega) gu1 gv2
-    have b4 := topP.eq_zero_ge (by omega) gu2 gv1
-    have b5 := topP.eq_zero_ge (by omega) gu2 gv2
-    have b6 := topP.eq_zero_ge (by omega) gu1 grv
-    have b7 := topP.eq_zero_ge (by omega) gu2 grv
-    have b8 := topP.eq_zero_ge (by omega) gru gv1
-    have b9 := topP.eq_zero_ge (by omega) gru gv2
-    have b10 := topP.eq_zero_ge (by omega) gru grv
-    have move : ∀ p q : F K 2, P ⁅h, p⁆ q = -P p ⁅h, q⁆ := fun p q => by
-      rw [← lie_skew, map_neg, LinearMap.neg_apply, hPd.invariant]
-    have m1 : P ⁅h, u⁆ ⁅h, v⁆ = -P u ⁅h, ⁅h, v⁆⁆ := move _ _
-    have m2 : P ⁅h, ⁅h, u⁆⁆ v = P u ⁅h, ⁅h, v⁆⁆ := by rw [move, move, neg_neg]
-    rw [Eu, Ev]
-    simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply,
-      LinearMap.smul_apply, smul_eq_mul, a1, a2, a3, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, m1,
-      m2]
-    ring
+    have zero : IsDegForm 3 (0 : F K 2 →ₗ[K] F K 2 →ₗ[K] K) :=
+      { symm := fun _ _ => rfl, invariant := fun _ _ _ => rfl, degree := fun _ _ _ => rfl }
+    have := exp_degree_six hPd zero h1 Ex hab hu hv
+    rw [add_zero] at this
+    exact this
   -- evaluate on the degree `3`
   have Du : ∀ i, D (u3 K i) ∈ deg K 2 5 := fun i => derivation_degree Dmem (u3_mem i)
   have D3 : ∀ i, ∃ c : Fin 2 → K, D (x i) = c 0 • u3 K 0 + c 1 • u3 K 1 := by

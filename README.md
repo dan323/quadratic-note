@@ -44,6 +44,14 @@ discriminant form on binary quadratics. Every algebra with this middle form is g
 `-tr A / 2` is not an eigenvalue of `A`. So 13 is the smallest dimension of a maximal algebra of odd index which
 is not isometric to a graded one.
 
+Over an algebraically closed field the algebras over an exceptional `A`, with the eigenspace a
+non-isotropic line, have a complete isometry invariant `κ⁴`, and `κ` takes every value. So there are
+**infinitely many non-isometric algebras of dimension 13 with the same middle form**. If the form
+may be rescaled, only two remain: one graded and one not.
+
+**Index 5.** Index 3 is always graded, but there are non-graded algebras of index 5 (`d = 3`,
+dimension 20, by computer; `d = 4`, dimension 40).
+
 ## What is formalised
 
 The Lean code proves parts (a) to (d), that the index in (b) is `2m - 1`, and the statements about
@@ -107,6 +115,7 @@ Complete classifications.
 | [`Obstruction.lean`](QuadraticNote/NonGraded/Obstruction.lean) | When no graded algebra is isometric | `mem_range_delta`, `exists_not_graded` |
 | [`Examples.lean`](QuadraticNote/NonGraded/Examples.lean) | Dimension 8 is always graded; dimension 22 is not | `graded_of_two_five`, `exists_not_graded_two_nine` |
 | [`Thirteen.lean`](QuadraticNote/NonGraded/Thirteen.lean) | Exactly which algebras of dimension 13 are graded | `graded_of_det_ne_zero`, `exists_not_graded_of_det_eq_zero` |
+| [`Moduli.lean`](QuadraticNote/NonGraded/Moduli.lean) | Classifying the others in dimension 13 | `isometric_add_iff`, `isometric_add_iff_kappa`, `infinitely_many_thirteen` |
 
 All declarations are in the namespace `MaximalQuadratic`.
 
@@ -116,7 +125,9 @@ the text; the "Formalisation" section of the note explains how.
 
 ## The conjecture
 
-`python3 ranks.py` reproduces the numerical evidence for the rank conjecture stated in the note.
+The note conjectures the rank of the map from derivations to invariant forms. It is proved for
+derivations of high degree, and `python3 ranks.py` proves further cases by computer (`--long` for
+the larger ones). The general case is open.
 
 ## Building
 

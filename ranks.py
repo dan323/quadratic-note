@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Numerical evidence for the rank conjecture of the note (arithmetic modulo 1000003).
+"""Computer proofs of cases of the rank conjecture of the note (arithmetic modulo 1000003).
 
 For a random invariant form T of degree 2m on the free Lie algebra on d generators, computes the
 rank of  D  |->  T(D.,.) + T(.,D.)  from maps D: V -> F_{s+1} to invariant forms of degree 2m - s,
-and compares it with  min(N_{2m-s}, d w_{s+1} - w_s).
+and compares it with  min(N_{2m-s}, d w_{s+1} - w_s).  The rank cannot exceed this, and reduction
+modulo a prime cannot raise it, so equality proves the case in characteristic zero.
+
+Then it checks that for d = 3, m = 3 some nondegenerate middle forms have a smaller rank, which gives
+non graded algebras of nilpotency index 5.
+
+Run with --long for the larger cases (several minutes).
 """
 import itertools, random, sys
 P=1000003
@@ -90,10 +96,69 @@ def rank_delta(d,m,s,T,FT):
     return r
 
 
+def det(A):
+    A=[r[:] for r in A]; res=1
+    for c in range(len(A)):
+        p=next((r for r in range(c,len(A)) if A[r][c]),None)
+        if p is None: return 0
+        if p!=c: A[c],A[p]=A[p],A[c]; res=-res
+        res=res*A[c][c]%P; inv=pow(A[c][c],P-2,P)
+        for r in range(c+1,len(A)):
+            f=A[r][c]*inv%P
+            A[r]=[(x-f*y)%P for x,y in zip(A[r],A[c])]
+    return res%P
+def trim(a):
+    while a and not a[-1]: a.pop()
+    return a
+def interpolate(f,deg):
+    coef=[0]*(deg+1)
+    for x in range(deg+1):
+        num=[1]; den=1
+        for z in range(deg+1):
+            if z!=x:
+                num=[(a-z*b)%P for a,b in zip([0]+num,num+[0])]; den=den*(x-z)%P
+        c=f(x)*pow(den,P-2,P)%P
+        coef=[(a+c*b)%P for a,b in zip(coef,num+[0]*(deg+1-len(num)))]
+    return trim(coef)
+def gcd(a,b):
+    a,b=a[:],b[:]
+    while b:
+        while len(a)>=len(b):
+            f=a[-1]*pow(b[-1],P-2,P)%P; sh=len(a)-len(b)
+            for i,c in enumerate(b): a[sh+i]=(a[sh+i]-f*c)%P
+            trim(a)
+        a,b=b,a
+    return a
+
+def special_forms_3_3():
+    """On a line T0 + t T1 of middle forms, no root of the 6x6 minor of delta_1 is a root of the
+    determinant of the middle form."""
+    d=3; FT=Forms(d,6); W=basis(d,4); M=basis(d,3)
+    def columns(T):
+        out=[]
+        for i in range(d):
+            for a in basis(d,2):
+                D=[a if j==i else {} for j in range(d)]
+                out.append({(x,j):v for x in range(d) for j,w in enumerate(W)
+                    if (v:=(FT.value(T,mul(D[x],w))+FT.value(T,mul({(x,):1},der(D,w))))%P)})
+        return out
+    T0={n:random.randrange(P) for n in FT.phis}; T1={n:random.randrange(P) for n in FT.phis}
+    c0,c1=columns(T0),columns(T1)
+    E=Ech(); cols=[i for i in range(len(c0)) if E.add(c0[i])]
+    F=Ech(); rows=[]
+    for key in sorted(set().union(*c0)):
+        if F.add({j:c0[i][key] for j,i in enumerate(cols) if c0[i].get(key)}): rows.append(key)
+    f=interpolate(lambda t: det([[(c0[i].get(k,0)+t*c1[i].get(k,0))%P for i in cols] for k in rows]),6)
+    g=interpolate(lambda t: det([[FT.value({n:(T0[n]+t*T1[n])%P for n in T0},mul(a,b)) for b in M]
+        for a in M]),8)
+    return len(cols), len(rows), len(f)-1, len(g)-1, len(gcd(f,g))-1
+
 def main():
     random.seed(1)
     ok = True
     cases = [(2,3),(2,4),(2,5),(2,6),(2,7),(3,2),(3,3),(3,4),(4,2),(4,3),(5,2)]
+    if "--long" in sys.argv:
+        cases += [(2,8),(3,5),(4,4),(5,3),(6,2)]
     for d, m in cases:
         FT = Forms(d, 2*m)
         T = {n: random.randrange(P) for n in FT.phis}
@@ -106,6 +171,11 @@ def main():
             note = "" if r == N else "  obstructed: %d" % (N - r)
             print(f"d={d} m={m} degree={2*m-s}: forms={N} rank={r} expected={expected}{note}",
                   flush=True)
+    random.seed(2)
+    ncols, nrows, df, dg, common = special_forms_3_3()
+    ok = ok and (ncols, nrows, df, common) == (6, 6, 6, 0)
+    print(f"d=3 m=3 special forms: minor {nrows}x{ncols} of degree {df}, det of degree {dg}, "
+          f"common factor of degree {common}")
     print("checks ok" if ok else "FAILED")
     sys.exit(0 if ok else 1)
 

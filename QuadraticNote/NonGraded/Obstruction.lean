@@ -99,23 +99,23 @@ lemma midNondeg_add {T ψ : F K d →ₗ[K] F K d →ₗ[K] K} (hm : 1 ≤ m) (h
   have := h0 v hv
   rwa [LinearMap.add_apply, LinearMap.add_apply, hψ.degree hu hv (by omega), add_zero] at this
 
-/-- An isometry from a graded algebra can be lifted to an endomorphism of the free algebra which is
-the identity in degree one. -/
-lemma exists_unipotent_lift [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m) (top : IsTopForm m Φ)
-    (nd : MidNondeg m Φ) (hΨ : IsDegForm m Ψ) (iso : Isometric hΨ.isInv top.toIsInv) :
-    ∃ Θ : F K d →ₗ⁅K⁆ F K d, (∀ i, Θ (x i) - x i ∈ ge K d 2) ∧
-      ∀ a b, a + b ≠ 2 * m → ∀ u ∈ deg K d a, ∀ v ∈ deg K d b, Φ (Θ u) (Θ v) = 0 := by
+/-- An isometry onto a top algebra can be lifted to an endomorphism `Θ` of the free algebra, whose
+part of degree one is an invertible linear substitution. -/
+lemma exists_lift_isometry [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m) (top : IsTopForm m Φ)
+    (nd : MidNondeg m Φ) (hΨ : IsInv Ψ) (iso : Isometric hΨ top.toIsInv) :
+    ∃ (Θ : F K d →ₗ⁅K⁆ F K d) (e : (Fin d → K) ≃ₗ[K] (Fin d → K)),
+      (∀ u v, Φ (Θ u) (Θ v) = Ψ u v) ∧ ∀ a, Θ (vec a) - vec (e a) ∈ ge K d 2 := by
   obtain ⟨f, hf⟩ := iso
-  have lift : ∀ i : Fin d, ∃ w, qmk top.toIsInv w = f (qmk hΨ.isInv (x i)) :=
+  have lift : ∀ i : Fin d, ∃ w, qmk top.toIsInv w = f (qmk hΨ (x i)) :=
     fun i => qmk_surjective _ _
   choose w hw using lift
   let Θ : F K d →ₗ⁅K⁆ F K d := FreeLieAlgebra.lift K w
   have Θx : ∀ i, Θ (x i) = w i := fun i => FreeLieAlgebra.lift_of_apply _ _
-  have comm : ∀ u, qmk top.toIsInv (Θ u) = f (qmk hΨ.isInv u) := by
+  have comm : ∀ u, qmk top.toIsInv (Θ u) = f (qmk hΨ u) := by
     intro u
-    have : (qmk top.toIsInv).comp Θ = f.toLieHom.comp (qmk hΨ.isInv) :=
+    have : (qmk top.toIsInv).comp Θ = f.toLieHom.comp (qmk hΨ) :=
       FreeLieAlgebra.hom_ext fun i => by
-        change qmk top.toIsInv (Θ (x i)) = f (qmk hΨ.isInv (x i))
+        change qmk top.toIsInv (Θ (x i)) = f (qmk hΨ (x i))
         rw [Θx, hw]
     exact LieHom.congr_fun this u
   have forms : ∀ u v, Φ (Θ u) (Θ v) = Ψ u v := by
@@ -162,7 +162,7 @@ lemma exists_unipotent_lift [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m) (top : Is
   have gsurj : Function.Surjective g := by
     intro b
     obtain ⟨z, hz⟩ := f.surjective (qmk top.toIsInv (vec b))
-    obtain ⟨p, rfl⟩ := qmk_surjective hΨ.isInv z
+    obtain ⟨p, rfl⟩ := qmk_surjective hΨ z
     obtain ⟨a, ha⟩ := exists_vec p
     refine ⟨a, ?_⟩
     have h1 : Φ (Θ p) = Φ (vec b) := (qmk_eq_qmk top.toIsInv _ _).1 ((comm p).trans hz)
@@ -181,14 +181,20 @@ lemma exists_unipotent_lift [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m) (top : Is
         sub_eq_zero.1 z2]
     exact sub_eq_zero.1 (vec_injective (h3.trans (map_zero _).symm))
   have gbij : Function.Bijective g := ⟨LinearMap.injective_iff_surjective.2 gsurj, gsurj⟩
-  let e := LinearEquiv.ofBijective g gbij
-  -- normalise the linear part to the identity
+  exact ⟨Θ, LinearEquiv.ofBijective g gbij, forms, Θvec⟩
+
+/-- An isometry from a graded algebra can be lifted to an endomorphism of the free algebra which is
+the identity in degree one. -/
+lemma exists_unipotent_lift [CharZero K] (hd : 2 ≤ d) (hm : 2 ≤ m) (top : IsTopForm m Φ)
+    (nd : MidNondeg m Φ) (hΨ : IsDegForm m Ψ) (iso : Isometric hΨ.isInv top.toIsInv) :
+    ∃ Θ : F K d →ₗ⁅K⁆ F K d, (∀ i, Θ (x i) - x i ∈ ge K d 2) ∧
+      ∀ a b, a + b ≠ 2 * m → ∀ u ∈ deg K d a, ∀ v ∈ deg K d b, Φ (Θ u) (Θ v) = 0 := by
+  obtain ⟨Θ, e, forms, Θvec⟩ := exists_lift_isometry hd hm top nd hΨ.isInv iso
   let Θ' := Θ.comp (lin e.symm.toLinearMap)
   have Θ'x : ∀ i, Θ' (x i) - x i ∈ ge K d 2 := by
     intro i
     have := Θvec (e.symm (Pi.single i 1))
-    rw [show g (e.symm (Pi.single i 1)) = Pi.single i 1 from e.apply_symm_apply _,
-      vec_single] at this
+    rw [e.apply_symm_apply, vec_single] at this
     change Θ (lin e.symm.toLinearMap (x i)) - x i ∈ ge K d 2
     rw [lin_x]
     exact this

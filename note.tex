@@ -11,7 +11,7 @@
 \DeclareMathOperator{\GL}{GL}
 \title{Nilpotent quadratic Lie algebras of maximal dimension and odd index}
 \author{Working note}
-\date{December 2026}
+\date{January 2027}
 \begin{document}
 \maketitle
 
@@ -300,16 +300,92 @@ graded one has dimension $13$.}
 Over an algebraically closed field, Theorems~\ref{thirteen} and~\ref{criterion} classify \emph{all}
 algebras whose operator satisfies the condition. The exceptions are $\mathrm{diag}(a,b,c)$ with
 $3a+b+c=0$ (up to order), and $J_2(a)\oplus(b)$ with $b=-4a$ or $b=-\frac23a$; $J_3$ is never
-exceptional. The classification of the algebras over the exceptional operators is not settled here.
+exceptional. The algebras over the exceptional operators are treated in Section~\ref{moduli}.
 
-\begin{remark}[Conjecture]
-Inner derivations $\mathrm{ad}\,y$, $y\in F_s$, give $\delta=0$. So the maps
-$V\to F_{s+1}$ contribute at most $d\,w_{s+1}-w_s$ dimensions to the invariant forms of degree
-$2m-s$. Conjecture: for a general $\Phi_{2m}$ the rank is $\min(N_{2m-s},\,d\,w_{s+1}-w_s)$. The
-script \texttt{ranks.py} confirms this modulo $1000003$, for one random form in each of the cases
-$(d,m)$ with $d=2$, $m\le7$; $d=3$, $m\le4$; $d=4$, $m\le3$; and $(5,2)$. If true, non-graded
-algebras over a general middle form occur exactly when $N_{2m-s}>d\,w_{s+1}-w_s$ for some $s$.
-\end{remark}
+\section{Dimension 13: the algebras over an exceptional operator}\label{moduli}
+Let $d=2$, $t=7$, let $K$ be algebraically closed of characteristic zero, and let $T$ be graded with
+operator $A$, where $-\frac12\tr A$ is an eigenvalue of $A$. By Theorem~\ref{normal} every algebra
+with middle operator $A$ is some $\n(T+\psi)$ with $\psi$ of degree $6$.
+
+\begin{theorem}\label{iso13}
+$\n(T+\psi')$ is isometric to $\n(T+\psi)$ if and only if there are $g\in\GL(V)$ preserving $T$ and
+a derivation $\Delta$ raising degrees by $2$ with $g^*\psi'=\psi+\delta\Delta$.
+\end{theorem}
+\begin{proof}
+Lift an isometry to $\Theta:F\to F$, split off its linear part $g$, and remove the part of degree one
+with $\exp(-\mathrm{ad}\,h)$ as in Theorem~\ref{criterion}. The term of degree $8$ shows that $g$
+preserves $T$, and the term of degree $6$ is the equation. Conversely, compose $g$ with
+$x_i\mapsto x_i+\Delta x_i$ and apply Theorem~\ref{normal}.
+\end{proof}
+
+Suppose now that $\ker(2A+\tr A)$ is a line $Kn$ with $q_0(n,n)\ne0$, and put
+$\kappa(\psi)=n_0\psi(u_0,u_0)+n_1\psi(u_0,u_1)+n_2\psi(u_1,u_1)$.
+
+\begin{theorem}\label{kappa}
+$\n(T+\psi')$ and $\n(T+\psi)$ are isometric if and only if
+$\kappa(\psi')^4=\kappa(\psi)^4$. Every element of $K$ is a value of $\kappa$. So the algebras with
+middle operator $A$ are parametrised by $K$, through $\kappa^4$; the graded one is $\kappa=0$.
+\end{theorem}
+\begin{proof}
+By~\eqref{symm}, $\delta\Delta$ runs through the forms with $\kappa=0$. Let $g$ preserve $T$ and let
+$R=\rho_4(g)$. With $G=(T(w_i,w_j))$ one has $R^tGR=G$ and $R^tq_0R=(\det g)^4q_0$, hence
+$R^t(2G+\tau q_0)R=2G+\tau q_0$, so $Rn=\mu n$. Comparing $q_0(Rn,Rn)=(\det g)^4q_0(n,n)$ gives
+$\mu^2=(\det g)^4$, and $\det R=(\det g)^6$ with $R^tGR=G$ gives $(\det g)^{12}=1$. Since
+$\kappa(g^*\psi)=\mu\det g\,\kappa(\psi)$, we get $\kappa(g^*\psi)^4=\kappa(\psi)^4$. This proves
+necessity. For sufficiency take $g=\zeta$ with $\zeta^8=1$: it preserves $T$ and multiplies $\kappa$
+by $\zeta^6$, which takes every fourth root of unity.
+\end{proof}
+
+So \emph{there are infinitely many pairwise non-isometric quadratic algebras of dimension $13$ with
+the same middle form}, even over an algebraically closed field. This is a statement about isometry.
+The substitution $x_i\mapsto\lambda x_i$ together with the rescaling of the form by $\lambda^{-8}$
+fixes $T$ and multiplies $\kappa$ by $\lambda^{-2}$. Hence all $\n(T+\psi)$ with $\kappa\ne0$ are
+isomorphic as Lie algebras: over such an $A$ there are exactly two algebras up to isomorphisms which
+preserve the form up to a scalar, one graded and one not.
+
+Theorem~\ref{kappa} covers every exceptional operator except two: $\mathrm{diag}(a,a,-4a)$, where
+$\ker(2A+\tr A)$ is a plane, and $J_2(a)\oplus(-4a)$, where it is an isotropic line.
+Theorem~\ref{iso13} holds for these too, but its orbits are not determined here.
+
+\section{The rank conjecture}\label{ranksec}
+Let $T$ be of degree $2m$, nondegenerate on $F_m$, and let $\delta_s$ send a derivation $\Delta$
+raising degrees by $s\ge1$ to $T(\Delta\cdot,\cdot)+T(\cdot,\Delta\cdot)$, an invariant form of degree
+$2m-s$. Inner derivations $\mathrm{ad}\,y$, $y\in F_s$, give $0$, so
+$\operatorname{rank}\delta_s\le\min(N_{2m-s},\,d\,w_{s+1}-w_s)$.
+
+\textbf{Conjecture.} For general $T$ this is an equality.
+
+\begin{theorem}\label{cases}
+The conjecture holds (i) for $s\ge m-1$, every $d$ and every $T$; (ii) for $d=2$, $s=1$;
+(iii) for $d=2$ and $m\le8$, $d=3$ and $m\le5$, $d=4$ and $m\le4$, $d=5$ and $m\le3$, and
+$(d,m)=(6,2)$.
+\end{theorem}
+\begin{proof}
+(i) Then $2m-s\le m+1$, and the proof of Theorem~\ref{normal} writes every invariant form of this
+degree as $\delta_s\Delta$. (ii) $d\,w_2-w_1=0$. (iii) Computer. The rank is at most the bound, is
+lower semicontinuous in $T$, and reduction modulo a prime can only lower it. So one form with
+integer data whose rank modulo $1000003$ equals the bound proves the case. The script
+\texttt{ranks.py} finds such a form ($s\le m-2$; the cases $m=8$ and $(3,5)$, $(4,4)$, $(5,3)$ with
+the option \texttt{--long}).
+\end{proof}
+
+For $s\le m-1$ the kernel of $\delta_s$ consists of the skew derivations of degree $s$ of
+$\n(T)$. So when $d\,w_{s+1}-w_s\le N_{2m-s}$ the conjecture says that a general graded maximal
+algebra has no outer skew derivation of degree $s$. The general case is open.
+
+\section{Index five}\label{five}
+Every algebra of index $3$ is graded. This is not so in index $5$. For $(d,t)=(4,5)$,
+$N_5=36>24=d\,w_2$, and Theorem~\ref{obstruction} applies ($D=40$). For $(d,t)=(3,5)$ there is
+equality, $N_5=6=d\,w_2-w_1$, so a general middle form gives only graded algebras
+(Theorem~\ref{cases}), but some do not: \emph{there is a non-graded maximal algebra with $d=3$,
+$t=5$, $D=20$.}
+\begin{proof}
+On a line $T=T_0+tT_1$ of forms of degree $6$, the determinant $f(t)$ of a $6\times6$ matrix of
+$\delta_1$ has degree $6$, and $g(t)=\det(T|_{F_3})$ has degree $8$. The script \texttt{ranks.py}
+exhibits integer $T_0,T_1$ with $f,g$ coprime modulo $1000003$, the leading coefficient of $f$ being
+nonzero there. So $f$ has a root in characteristic zero at which $g\ne0$. There $\delta_1$ is not
+onto, and Theorem~\ref{obstruction} gives the algebra.
+\end{proof}
 
 \section{Consequences}\label{cons}
 Over an algebraically closed field, the isometry classes in (d) depend on at least $N_m-d^2$
@@ -371,7 +447,8 @@ $\det\rho_m(g)=(\det g)^e$ for random $g$.
 \section{Formalisation}
 The Lake project next to this note (\texttt{QuadraticNote/}, where \texttt{Main} below stands for \texttt{MainTheorem}) proves, in Lean 4 with Mathlib and
 without \texttt{sorry}, parts (a)--(d) of Theorem~3, that the index in (b) is $2m-1$, and the results
-of Sections~4, \ref{nongraded} and~\ref{which}.
+of Sections~4, \ref{nongraded}, \ref{which} and~\ref{moduli}. Theorem~\ref{cases}(iii), the example of
+Section~\ref{five} and the last statement on rescaling in Section~\ref{moduli} are not formalised.
 \begin{center}
 \begin{tabular}{ll}
 \toprule
@@ -389,6 +466,7 @@ of Sections~4, \ref{nongraded} and~\ref{which}.
 \texttt{NonGraded/Obstruction} & Theorem~\ref{obstruction}\\
 \texttt{NonGraded/Examples} & $(2,5)$ in Theorem~\ref{three}; the $(2,9)$ example\\
 \texttt{NonGraded/Thirteen} & Theorem~\ref{criterion}\\
+\texttt{NonGraded/Moduli} & Theorems~\ref{iso13} and~\ref{kappa}\\
 \bottomrule
 \end{tabular}
 \end{center}
